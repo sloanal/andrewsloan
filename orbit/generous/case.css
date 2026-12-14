@@ -1,0 +1,48 @@
+@import '../../src/orbit/type.css';
+
+:root{color-scheme:dark;font-family:var(--sans);color:#eeeae4;background:#09090c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 90% 9%,#44262655,transparent 41%),radial-gradient(ellipse at 15% 51%,#18274555,transparent 46%),#09090c}
+body::before{content:'';position:fixed;inset:0;background:url('../media/emulsion.png') repeat;background-size:104px;mix-blend-mode:soft-light;opacity:.23;pointer-events:none}
+main{position:relative;max-width:1360px;margin:auto;padding:clamp(24px,4vw,62px) clamp(24px,6vw,96px) clamp(50px,8vw,120px)}
+a,button{color:inherit}.lead p a{text-decoration-color:#908686;text-underline-offset:.16em}a:focus-visible,button:focus-visible{outline:1px solid white;outline-offset:5px}
+.home{display:inline-flex;gap:14px;align-items:center;text-decoration:none;font:16px var(--mono)}.home img{width:87px}
+.opening,.detail{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,7vw,96px);align-items:center}
+.opening{padding:clamp(54px,8vw,116px) 0 clamp(44px,7vw,96px)}
+.credit,figcaption,.results a{font:11px/1.5 var(--mono);color:#bdb8b8}.credit,figcaption{text-transform:uppercase;letter-spacing:.065em}.credit span{margin-left:1.6em}
+h1,h2,p,figure{margin:0}h1,h2{font-weight:400}
+h1{font-size:clamp(51px,7.8vw,112px);line-height:1.08;letter-spacing:-.075em;margin:.18em 0 .36em}
+.standfirst{font-size:clamp(21px,2.3vw,33px);line-height:1.27;letter-spacing:-.045em;text-wrap:balance}
+p:not(.credit,.standfirst){font:400 clamp(15px,1.22vw,18px)/1.65 var(--sans);color:#cfcbca;max-width:52ch;margin-top:1.15em;letter-spacing:-.026em}
+.stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;aspect-ratio:1/.94;background:radial-gradient(ellipse at 79% 22%,#a44832 0,transparent 43%),radial-gradient(ellipse at 11% 90%,#344da0 0,transparent 56%),#141519}
+.stage::before{content:'';position:absolute;inset:0;background:url('../media/emulsion.png');mix-blend-mode:overlay;opacity:.65}
+.stage img{position:relative;width:49%;height:auto;max-height:90%;object-fit:contain;box-shadow:0 14px 45px #04040764}
+.film{margin-bottom:clamp(44px,6vw,84px)}
+.film-play,.film iframe{display:block;width:100%;aspect-ratio:16/9;background:#080809;border:0}
+.film-play{position:relative}
+.film-play img{display:block;width:100%;height:100%;object-fit:cover}
+.film-play::before,.film-play::after{content:'';position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+.film-play::before{width:58px;height:58px;border:1px solid white;border-radius:50%;background:#09090bbf}
+.film-play::after{margin-left:2px;border-block:8px solid transparent;border-left:13px solid white}
+figcaption{display:flex;align-items:center;justify-content:space-between;min-height:38px;border-bottom:1px solid #ffffff24;gap:12px;font-size:10px}
+button{border:0;background:transparent;padding:10px 0;cursor:pointer;font:inherit;text-transform:inherit;text-decoration:underline;text-underline-offset:3px}
+.detail{border-top:1px solid #ffffff24;padding:clamp(44px,6vw,84px) 0}
+.phone{max-width:430px}.phone img{display:block;width:100%;height:auto}
+h2{font-size:clamp(26px,3.2vw,46px);line-height:1.13;letter-spacing:-.055em;text-wrap:balance}
+.results{border-top:1px solid #ffffff24;padding-top:clamp(38px,5vw,72px);max-width:100%}.results p{max-width:65ch}.results a{display:inline-block;margin-top:2.8em;text-underline-offset:4px}
+@media(max-width:700px){
+  .opening,.detail{grid-template-columns:minmax(0,1fr);gap:30px}
+  .opening{padding-top:45px}.stage{aspect-ratio:1.23}.stage img{width:39%}.phone{max-width:340px}
+  .story{grid-row:1}.results{margin-top:6px}
+}
+
+.gallery{border-top:1px solid #ffffff24;padding:clamp(38px,5vw,72px) 0}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,30px);margin-top:28px}
+.screens img{width:100%;height:auto;display:block}
+p.source{font:11px/1.5 var(--mono);color:#bbb4af;max-width:none}
+@media(max-width:800px){.screens{grid-template-columns:1fr}.screens figure{max-width:600px}}
+@media(prefers-reduced-motion:no-preference){
+  .entering{opacity:0;transform:translateY(12px)}
+  .entered{animation:case-arrive .65s ease-out backwards}
+  @keyframes case-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+}

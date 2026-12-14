@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <style>html,body{background:#000;color:#eee}html[data-arrival="loading"] main{visibility:hidden}</style>
+  <script>document.documentElement.dataset.arrival='loading';setTimeout(()=>{if(document.documentElement.dataset.arrival==='loading')delete document.documentElement.dataset.arrival},5000)</script>
+  <title>Andrew Sloan — Los Angeles Designer, Founder &amp; Product Leader</title>
+  <meta name="description" content="Andrew Sloan is a Los Angeles, California designer and co-founder of Integrate, where he leads product. His work spans AI agent systems, brand design and creative technology.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://andrewsloan.com/">
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Andrew Sloan">
+  <meta property="og:title" content="Andrew Sloan — Los Angeles Designer, Founder &amp; Product Leader">
+  <meta property="og:description" content="Andrew Sloan is a Los Angeles, California designer and co-founder of Integrate, where he leads product. His work spans AI agent systems, brand design and creative technology.">
+  <meta property="og:url" content="https://andrewsloan.com/">
+  <meta property="og:image" content="https://andrewsloan.com/social/orbital-study.jpg">
+  <meta property="og:image:alt" content="Andrew Sloan’s interactive orbital study">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@AndrewLukeSloan">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://andrewsloan.com/#andrew","name":"Andrew Sloan","url":"https://andrewsloan.com/","jobTitle":"Co-founder and VP of Product","worksFor":{"@type":"Organization","name":"Integrate","url":"https://integrate.co/"},"homeLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Los Angeles","addressRegion":"CA","addressCountry":"US"}},"knowsAbout":["Product design","AI agent systems","Brand design","Creative technology","Product leadership"],"sameAs":["https://www.linkedin.com/in/sloanal","https://x.com/AndrewLukeSloan"]},{"@type":"ProfilePage","@id":"https://andrewsloan.com/#profile","url":"https://andrewsloan.com/","name":"Andrew Sloan — Los Angeles Designer, Founder & Product Leader","mainEntity":{"@id":"https://andrewsloan.com/#andrew"}}]}</script>
+  <meta name="google-site-verification" content="RRVxyuqsfPepbMcbrBFDzlMcpPvovpqIuZYwG9mYIjg">
+  <link rel="stylesheet" href="/src/orbit/style.css">
+  <link rel="preload" href="/fonts/satoshi/Satoshi-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" type="image/png" href="/orbit/media/favicon.png">
+  <link rel="apple-touch-icon" href="/orbit/media/favicon.png">
+</head>
+<body>
+<main aria-labelledby="title">
+  <div id="field" tabindex="0" role="group" aria-label="Orbital simulation" aria-describedby="gestures">
+    <canvas id="light" aria-hidden="true"></canvas><canvas id="notes" aria-hidden="true"></canvas>
+    <svg id="creation-cursor" aria-hidden="true" visibility="hidden">
+      <path fill="white" fill-opacity=".10" stroke="white"/>
+      <path fill="none" stroke="white" stroke-width=".75"/>
+    </svg>
+  </div>
+  <p id="gestures" class="sr-only">Click or tap to place a body in orbit. Place a lighter body close to a planet to start a moon. Hold to preview an orbit. Pull back and release to launch. Scroll or pinch to change mass. Space pauses, R resets, and 2 through 5 select a system. Shift-drag, right-drag, or drag two fingers to orbit the camera. Use arrow keys to aim, Enter to place, Shift and arrows to rotate, and Escape to return to the ecliptic.</p>
+  <div class="profile">
+    <div class="signature">
+      <h1 id="title"><img src="/orbit/media/wordmark.svg" alt="Andrew Sloan" draggable="false"></h1>
+    </div>
+    <p class="current-role">Co-founder &amp; VP of Product at <a href="https://integrate.co/">Integrate</a></p>
+  </div>
+  <div class="profile-archive">
+    <div class="archive-intro">
+      <p class="intro"><span>Designing systems</span> <span>for subversive tech.</span></p>
+    </div>
+    <section class="former" aria-labelledby="former-title">
+      <h2 id="former-title">Formerly</h2>
+      <ul class="work">
+        <li>Founded <a href="https://cosmaschema.com/">Cosma Schema</a></li>
+        <li>VP of Brand at <a href="https://momentus.space/">Momentus</a></li>
+        <li>Co-founded <a href="/blog/2009/12/08/generous/">Generous</a></li>
+      </ul>
+    </section>
+    <nav class="socials" aria-label="Social profiles">
+      <a href="https://x.com/AndrewLukeSloan" aria-label="Andrew Sloan on X">X</a>
+      <a href="https://www.linkedin.com/in/sloanal" aria-label="Andrew Sloan on LinkedIn">LinkedIn</a>
+      <a href="mailto:hi@andrewsloan.com">Email</a>
+    </nav>
+  </div>
+  <button hidden id="compass" aria-label="Orbit camera. Drag to tilt. Hold to pause or resume. Use arrow keys to rotate." title="Drag to orbit · Hold to pause">
+    <svg viewBox="-22 -22 44 44" aria-hidden="true"><ellipse id="dial" rx="15" ry="15"/><path id="axis-x"/><path id="axis-y"/><path id="axis-z"/><circle r="1.4"/></svg>
+    <span class="rotation-cue" aria-hidden="true" hidden><canvas id="cue-ink"></canvas><span class="cue-caption" hidden></span></span>
+  </button>
+  <div id="feedback" role="status" class="sr-only"></div>
+</main>
+<script type="module" src="/src/orbit/main.js"></script>
+</body></html>

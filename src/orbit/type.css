@@ -1,0 +1,2 @@
+@font-face{font-family:Satoshi;src:url('/fonts/satoshi/Satoshi-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+:root{--mono:ui-monospace,'SFMono-Regular',Menlo,monospace;--sans:Satoshi,'Helvetica Neue',sans-serif}

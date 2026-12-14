@@ -1,0 +1,29 @@
+{
+  "name": "andrewsloan.com",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "layers": "bun tools/depth.mjs && python3 tools/layers.py",
+    "dev:phone": "HTTPS=1 vite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "lettra": "^0.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@vitejs/plugin-basic-ssl": "^1.2.0",
+    "msdf-bmfont-xml": "^2.8.0",
+    "sharp": "^0.35.5",
+    "vite": "^5.4.21"
+  },
+  "type": "module"
+}

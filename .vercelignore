@@ -1,0 +1,6 @@
+.claude/
+snapshots/
+reference/
+node_modules/
+dist/
+.DS_Store
