@@ -12,7 +12,7 @@ function arrowhead(ctx,x,y,direction,size){
   ctx.lineTo(-4.6*size,2.6*size);ctx.stroke();ctx.restore()
 }
 
-function drawCue(ink,stage,progress,touch,strokeWidth){
+function drawCue(ink,stage,progress,strokeWidth){
   const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(36*dpr),h=Math.round(60*dpr)
   if(ink.width!==w||ink.height!==h){ink.width=w;ink.height=h}
   const ctx=ink.getContext('2d')
@@ -25,10 +25,9 @@ function drawCue(ink,stage,progress,touch,strokeWidth){
     arrowhead(ctx,cx+radius*Math.cos(angle),cy+radius*Math.sin(angle),angle+Math.PI/2,head)
   }else if(stage==='scroll'){
     for(const x of [12,24]){
-      const up=touch&&x===12,start=touch?30:13
-      const y=start+(up?-1:1)*(touch?18:32)*progress
-      ctx.beginPath();ctx.moveTo(x,start);ctx.lineTo(x,y);ctx.stroke()
-      arrowhead(ctx,x,y,up?-Math.PI/2:Math.PI/2,head)
+      const y=13+32*progress
+      ctx.beginPath();ctx.moveTo(x,13);ctx.lineTo(x,y);ctx.stroke()
+      arrowhead(ctx,x,y,Math.PI/2,head)
     }
   }else{
     const pull=Math.min(1,Math.max(0,(progress-.25)/.75)),x=7+21*pull,y=17+22*pull
@@ -52,7 +51,7 @@ export function gestureHints(exposeCue,reduced){
     const cycle=1650,drawTime=1100
     const phase=elapsed%cycle
     const progress=reduced?1:Math.min(1,phase/drawTime)
-    drawCue(ink,stage,progress,touch,strokeWidth);exposeCue?.(ink)
+    drawCue(ink,stage,progress,strokeWidth);exposeCue?.(ink)
     const opacity=reduced?1:Math.min(1,phase/65,(cycle-phase)/180)
     ink.style.opacity=String(opacity)
     const hdr=cue.querySelector('#cue-light')
@@ -64,13 +63,14 @@ export function gestureHints(exposeCue,reduced){
     shown=true;cancelAnimationFrame(animation)
     cue.dataset.step=stage;cue.hidden=stage==='done'
     if(cue.hidden)return
-    label.textContent=stage==='scroll'?(touch?'pinch':'scroll'):(touch?'touch + drag':'click + drag')
+    label.textContent=stage==='scroll'?'scroll':(touch?'touch + drag':'click + drag')
     label.hidden=true;elapsed=0;previous=0;render(performance.now())
   }
   document.addEventListener('visibilitychange',()=>{previous=0})
   return {show,complete(action){
     if(action!==stage)return
-    stage=stage==='axis'?'scroll':stage==='scroll'?'drag':'done'
+    if(stage==='axis')stage=touch?'drag':'scroll'
+    else stage=stage==='scroll'?'drag':'done'
     if(shown)show()
   }}
 }

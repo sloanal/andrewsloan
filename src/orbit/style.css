@@ -52,6 +52,7 @@ main{--profile-top:calc(50% - clamp(94px,8vw,142px));--profile-width:clamp(252px
 
 .socials{display:flex;align-items:center;gap:3px;margin:6px 0 0 -6px}
 .socials a{display:grid;place-items:center;min-width:24px;height:30px;padding:0 6px;font-size:10px;text-underline-offset:3px;color:#fff;pointer-events:auto}
+.socials a:first-child{justify-items:start}
 .socials a:focus-visible{outline:1px solid white;outline-offset:1px}
 #compass{right:max(var(--edge),calc(55px + env(safe-area-inset-right)))}
 .rotation-cue{position:absolute;left:calc(100% - 3px);top:calc(50% + var(--axis-ink-offset,-8px));transform:translateY(-50%);width:36px;height:60px;pointer-events:auto}

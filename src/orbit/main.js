@@ -78,7 +78,7 @@ async function start(){
   function local(e){const rect=field.getBoundingClientRect();return {x:e.clientX-rect.left,y:e.clientY-rect.top}}
   function centerPair(){
     const [a,b]=pointers.values()
-    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.hypot(a.x-b.x,a.y-b.y)}
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}
   }
   function turn(dx,dy){
     takeCamera()
@@ -104,7 +104,7 @@ async function start(){
     takeCamera();e.preventDefault();field.focus({preventScroll:true})
     const pos=local(e);pointers.set(e.pointerId,pos);field.setPointerCapture(e.pointerId)
     if(pointers.size>1){
-      dropPreview();gesture=null;cursor=null;pair=centerPair();pair.initialSpan=pair.span;field.classList.add('rotating');invalidate();return
+      dropPreview();gesture=null;cursor=null;pair=centerPair();field.classList.add('rotating');invalidate();return
     }
     cursor=pos
     gesture={start:pos,last:pos,id:e.pointerId,rotate:e.shiftKey||e.button!==0}
@@ -115,14 +115,8 @@ async function start(){
     if(pointers.has(e.pointerId))pointers.set(e.pointerId,pos)
     if(pointers.size>1){
       const next=centerPair()
-      if(pair){
-        turn(next.x-pair.x,next.y-pair.y)
-        if(pair.span>1&&next.span>1){
-          weight(massSetting+45*Math.log(next.span/pair.span))
-          if(Math.abs(next.span-pair.initialSpan)>4)hints.complete('scroll')
-        }
-      }
-      next.initialSpan=pair?.initialSpan??next.span;pair=next;return
+      if(pair)turn(next.x-pair.x,next.y-pair.y)
+      pair=next;return
     }
     if(gesture?.rotate){turn(pos.x-gesture.last.x,pos.y-gesture.last.y);gesture.last=pos}
     else if(e.pointerType!=='touch'||gesture)cursor=pos
