@@ -192,16 +192,19 @@ async function start(){
     if(e.key==='Escape')flatten()
   }
   function compassView(){
-    const c=Math.cos(plate.yaw),s=Math.sin(plate.yaw),f=Math.cos(plate.pitch)
+    // The square grid is rotated in world space. Project its two basis vectors
+    // with the same handedness and camera roll as the orbital scene.
+    const gridYaw=plate.yaw+Math.atan2(.392,.92)
+    const c=Math.cos(gridYaw),s=Math.sin(gridYaw),f=Math.cos(plate.pitch)
     const roll=-.26*Math.sin(plate.pitch),sin=Math.sin(roll),cos=Math.cos(roll)
     const dialExtent=15*Math.hypot(sin,f*cos)
-    const ends=[dialExtent,-dialExtent,16*(c*sin+s*f*cos),16*(s*sin-c*f*cos),-18*Math.sin(plate.pitch)*cos]
+    const ends=[dialExtent,-dialExtent,16*(c*sin+s*f*cos),16*(-s*sin+c*f*cos),-18*Math.sin(plate.pitch)*cos]
     const center=(Math.max(...ends)+Math.min(...ends))/2
     compass.style.setProperty('--axis-ink-offset',center*55/44+'px')
     compass.querySelector('svg').style.transform='rotate('+roll+'rad)'
     $('dial').setAttribute('ry',15*Math.abs(f))
     $('axis-x').setAttribute('d',`M0 0L${16*c} ${16*s*f}`)
-    $('axis-y').setAttribute('d',`M0 0L${16*s} ${-16*c*f}`)
+    $('axis-y').setAttribute('d',`M0 0L${-16*s} ${16*c*f}`)
     $('axis-z').setAttribute('d',`M0 0v${-18*Math.sin(plate.pitch)}`)
   }
   function framePreset(){
