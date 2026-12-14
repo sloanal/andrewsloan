@@ -9,7 +9,9 @@ h1{position:relative;margin:0;line-height:0;user-select:none}h1 img{display:bloc
   position:absolute;left:var(--edge);width:clamp(252px,28vw,420px);
   font:400 clamp(13px,1vw,15px)/1.48 var(--mono);pointer-events:none
 }
-.profile{top:calc(50% - clamp(94px,8vw,142px))}
+.profile{top:var(--profile-top)}
+main{--profile-top:calc(50% - clamp(94px,8vw,142px));--profile-width:clamp(252px,28vw,420px)}
+.profile-cursor-area{position:absolute;top:var(--profile-top);bottom:0;left:0;width:calc(var(--edge) + var(--profile-width));cursor:default}
 .profile-archive,#compass{mix-blend-mode:exclusion}
 .profile-archive{bottom:max(22px,4svh,env(safe-area-inset-bottom));color:#fff;dynamic-range-limit:standard}
 .intro{
@@ -36,12 +38,12 @@ h1{position:relative;margin:0;line-height:0;user-select:none}h1 img{display:bloc
 @media(max-width:650px){
   :root{--edge:24px}
   .profile,.profile-archive{width:min(74vw,320px)}
-  .profile{top:clamp(24px,6svh,60px)}
+  main{--profile-top:clamp(24px,6svh,60px);--profile-width:min(74vw,320px)}
   .signature,.archive-intro{width:clamp(125px,35vw,200px)}
   #compass{right:12px;bottom:max(16px,env(safe-area-inset-bottom))}
 }
 @media(max-height:460px) and (orientation:landscape){
-  .profile{top:20px}
+  main{--profile-top:20px}
   .profile-archive{bottom:max(9px,env(safe-area-inset-bottom))}
   .signature,.archive-intro{width:165px}
   .former{margin-top:.75em}
