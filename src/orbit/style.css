@@ -11,7 +11,7 @@ h1{position:relative;margin:0;line-height:0;user-select:none}h1 img{display:bloc
 }
 .profile{top:var(--profile-top)}
 main{--profile-top:calc(50% - clamp(94px,8vw,142px));--profile-width:clamp(252px,28vw,420px)}
-.profile-cursor-area{position:absolute;top:var(--profile-top);bottom:0;left:0;width:calc(var(--edge) + var(--profile-width));cursor:default}
+.profile-cursor-area{position:absolute;top:var(--profile-top);bottom:0;left:0;width:calc(var(--edge) + var(--profile-width));cursor:default;pointer-events:none}
 .profile-archive,#compass{mix-blend-mode:exclusion}
 .profile-archive{bottom:max(22px,4svh,env(safe-area-inset-bottom));color:#fff;dynamic-range-limit:standard}
 .intro{
@@ -34,7 +34,7 @@ main{--profile-top:calc(50% - clamp(94px,8vw,142px));--profile-width:clamp(252px
 :is(.work,.current-role) a:focus-visible{outline:1px solid currentColor;outline-offset:3px}
 #compass:hover{color:#f8e5d2}
 #compass{display:grid;place-items:center;border-radius:50%;position:absolute;bottom:max(24px,env(safe-area-inset-bottom));color:#cbc4bf;right:var(--edge);width:60px;height:60px;touch-action:none;cursor:grab}#compass:active{cursor:grabbing}#compass svg{width:55px;height:55px;fill:none;stroke:currentColor;stroke-width:.95}#dial{opacity:.55}#axis-z{stroke:#de906f}#compass circle{fill:#d8c8b8;stroke:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(pointer:fine){#field{cursor:none}#field.rotating{cursor:grabbing}}
+@media(pointer:fine){.profile-cursor-area{pointer-events:auto}#field{cursor:none}#field.rotating{cursor:grabbing}}
 @media(max-width:650px){
   :root{--edge:24px}
   .profile,.profile-archive{width:min(74vw,320px)}
