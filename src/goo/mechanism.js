@@ -1,9 +1,11 @@
 import {fits,wind,depth,gaps} from './belt.js'
-import {arrange} from './shapes.js'
+import {arrange,clearance} from './shapes.js'
 
 export const VOID=.4,SMALLEST=.15,LARGEST=2.4,MOST=30
 const SEED=.045
 const SPEED=5.5,REACH=1.5,LEAN=.3,REST=1.5
+// A shape drawn clear of the wordmark never drifts closer to it than this.
+const BERTH=.15
 // A lobe breaks away once it is this far from the rest of its blob, or a little
 // further than it was drawn. Blobs closer than CLOSE join, and so do blobs closer
 // than NEAR when someone is pushing one at the other.
@@ -33,6 +35,7 @@ export class Mechanism{
     this.shape=shape
     this.discs=arrange(this.sheet,shape).map(d=>this.disc(d))
     this.belt=fits(this.discs);this.nominal=this.belt.area;this.edited=false
+    this.clearing=Math.min(BERTH,clearance(this.belt,this.sheet.text))
     this.slide=null;this.held=-1;this.mode='';this.wait=REST;this.moved=true;this.last=null
     this.morph=null;this.grown=null;this.news='';this.room=Infinity;this.shy=this.strain=this.dull=0
   }
@@ -332,6 +335,7 @@ export class Mechanism{
       const {x0,y0,x1,y1}=this.sheet.page,over=(u,v)=>[x0+.15-u+d.r,u+d.r-x1+.15,y0+.15-v+d.r,v+d.r-y1+.15].map(n=>Math.max(0,n))
       const drawn=over(d.restX,d.restY)
       if(d.side>0&&over(x,y).some((n,k)=>n>drawn[k]+.001))return
+      if(this.clearing>0&&clearance(next,this.sheet.text)<this.clearing-.001)return
     }
     if(!this.clear(i,x,y))return
     d.homeX=x;d.homeY=y;this.last=d
