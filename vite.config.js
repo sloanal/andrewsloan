@@ -23,7 +23,7 @@ export default defineConfig({
   ],
   build: {
     target: 'esnext',
-    rollupOptions: {input: ['index.html','blog/2009/12/08/generous/index.html','orbit/index.html','orbit/generous/index.html']}
+    rollupOptions: {input: ['index.html','blog/2009/12/08/generous/index.html','orbit/index.html','orbit/generous/index.html','lab/goo/index.html']}
   },
   optimizeDeps: { esbuildOptions: { target: 'esnext' } },
   server: { host: https }

@@ -1,0 +1,101 @@
+@import '../orbit/type.css';
+@import '../orbit/style.css';
+@import '../goo/style.css';
+/* The page the worlds share: the words, the button between worlds, and the way
+   everything comes into focus. */
+@property --iris{syntax:'<length>';inherits:false;initial-value:0px}
+:root{color-scheme:dark;--edge:clamp(24px,5.5vw,110px);--corner:24px;--page:#f7d792;color:#e5dfd6;background:#000;dynamic-range-limit:no-limit}
+:root[data-scene=goo]{color-scheme:light;background:var(--page)}
+*{box-sizing:border-box}
+body{margin:0;background:inherit}
+button{font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer}
+main{position:relative;isolation:isolate;overflow:hidden;min-height:max(260px,100svh);overscroll-behavior:none}
+
+/* A scene runs a little past the page, so its edges never show as it opens. */
+.scene,.lens{position:absolute;isolation:isolate}
+.scene{inset:-4px;visibility:hidden}
+.lens{inset:4px}
+[data-scene=orbit] #orbit-scene,[data-scene=goo] #goo-scene,.scene.entering{visibility:visible}
+.scene.entering{z-index:1}
+.lens{transform-origin:50% 50%}
+@media(prefers-reduced-motion:no-preference){
+  .scene.entering{--open:radial-gradient(circle at var(--iris-x) var(--iris-y),#000 calc(var(--iris)*.5),#000c calc(var(--iris)*.62),#0006 calc(var(--iris)*.76),#0002 calc(var(--iris)*.9),#0000 var(--iris));-webkit-mask-image:var(--open);mask-image:var(--open);}
+  .scene.entering .lens{will-change:filter,transform}
+}
+
+.profile,.profile-archive{
+  position:absolute;z-index:2;left:var(--edge);width:clamp(252px,28vw,420px);
+  font:400 clamp(13px,1vw,15px)/1.48 var(--mono);pointer-events:none;color:#fff;
+  /* Light on dark and dark on light, letter by letter, whatever is behind. */
+  mix-blend-mode:difference
+}
+.profile{top:calc(50% - clamp(94px,8vw,142px))}
+.profile-archive{bottom:max(22px,4svh,env(safe-area-inset-bottom));dynamic-range-limit:standard}
+[data-scene=orbit]:not([data-swap]) .profile{mix-blend-mode:normal}
+.signature,.archive-intro{width:clamp(210px,24.2vw,510px);container-type:inline-size}
+h1{position:relative;margin:0;line-height:0;user-select:none;pointer-events:none}
+h1 img{display:block;width:100%;height:auto}
+/* Letters brighter than white, on screens that can. They only suit the dark. */
+#type-light,#career-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s}
+[data-scene=orbit]:not([data-swap]) :is(#type-light,#career-light){opacity:1}
+.intro{--measure:10.045;margin:0;font:400 calc(99.5cqi / var(--measure))/1.24 var(--sans)}
+.intro span{white-space:nowrap}
+@container (min-width:220px){.intro{--measure:18.42}}
+.former,.current-role{font-size:clamp(10px,.8vw,12px);letter-spacing:.045em;text-transform:uppercase}
+.current-role{position:relative;margin:1.05em 0 0}
+.former{margin:1.25em 0 0}
+.former h2{color:#b9b6b0;font:inherit;margin:0 0 .48em}
+[data-scene=goo] .former h2{color:#c9c5bd}
+.work{list-style:none;display:grid;gap:.26em;margin:0;padding:0}
+:is(.work,.current-role) a{pointer-events:auto;color:inherit;text-underline-offset:.2em;text-decoration-color:#ffffff88}
+[data-scene=orbit] .work a{text-decoration-color:currentColor}
+[data-scene=orbit] .current-role a{text-decoration-color:#c2b8b18c}
+:is(.work,.current-role) a:is(:hover,:focus-visible){color:#fff;text-decoration-color:currentColor}
+.socials{display:flex;align-items:center;gap:3px;margin:6px 0 0 -6px}
+.socials a{display:grid;place-items:center;height:30px;padding:0 6px;font-size:10px;text-underline-offset:3px;color:#fff;pointer-events:auto}
+/* A wider target to the left, so every gap between the words is the same. */
+.socials a:first-child{padding-left:12px;margin-left:-6px}
+main a:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+
+/* A word in a box, easier to hit than it looks. */
+.boxed{padding:3px 6px;border:1px solid currentColor;font:11px/1.2 var(--mono);-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s}
+.boxed::before{content:'';position:absolute;inset:-11px}
+.boxed:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+/* The way on. White in difference, so it is dark on paper and light on black, and
+   filling it in on hover leaves the word showing through. */
+#next{position:absolute;z-index:2;top:max(var(--corner),env(safe-area-inset-top));right:max(var(--corner),env(safe-area-inset-right));color:#fff;mix-blend-mode:difference}
+/* It can be clicked right into the corner. */
+#next::before{inset:calc(var(--corner)*-1) calc(var(--corner)*-1) -16px -16px}
+@media(hover:hover){#next:hover{background:#fff;border-color:#fff;color:#000}}
+@keyframes waiting{50%{opacity:.3}}
+#next[aria-busy]{animation:waiting 1s ease-in-out infinite}
+
+/* First arrival: the world, then the words. */
+[data-arrival=loading] main{visibility:hidden}
+/* A world that is already visible would show through a hidden page. */
+[data-arrival=loading] main .scene{visibility:hidden}
+[data-arrival=scene] :is(.profile,.profile-archive,#compass,#switch,#next){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes settle-type{from{opacity:0;filter:blur(4px);transform:translateY(-4px)}}
+  @keyframes expose-scene{from{opacity:0}}
+  @keyframes focus-scene{from{opacity:0;filter:blur(24px)}}
+  .scene-ready[data-arrival=scene] #orbit-scene .lens{animation:expose-scene 1.4s linear backwards}
+  .scene-ready #goo-scene .lens{animation:focus-scene 1.6s cubic-bezier(.3,.1,.3,1) backwards}
+  [data-arrival=profile] :where(.signature,.current-role,.archive-intro,.former,.socials,#compass,#shape,#style,#next){animation:settle-type .9s ease-out backwards}
+  [data-arrival=profile] :is(.former,.current-role){animation-delay:.16s}
+  [data-arrival=profile] :is(.socials,#next){animation-delay:.29s}
+}
+@media(max-width:650px){
+  :root{--edge:24px;--corner:18px}
+  .profile,.profile-archive{width:min(74vw,320px)}
+  .profile{top:clamp(24px,6svh,60px)}
+  .signature,.archive-intro{width:clamp(125px,35vw,200px)}
+}
+@media(max-height:460px) and (orientation:landscape){
+  :root{--corner:16px}
+  .profile{top:20px}
+  .profile-archive{bottom:max(9px,env(safe-area-inset-bottom))}
+  .signature,.archive-intro{width:165px}
+  .former{margin-top:.75em}
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

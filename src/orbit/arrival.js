@@ -67,20 +67,11 @@ export function gestureHints(exposeCue,reduced){
     label.hidden=true;elapsed=0;previous=0;render(performance.now())
   }
   document.addEventListener('visibilitychange',()=>{previous=0})
-  return {show,complete(action){
+  function hide(){shown=false;cancelAnimationFrame(animation);cue.hidden=true}
+  return {show,hide,complete(action){
     if(action!==stage)return
     if(stage==='axis')stage=touch?'drag':'scroll'
     else stage=stage==='scroll'?'drag':'done'
     if(shown)show()
   }}
-}
-
-export async function revealProfile(hints){
-  const root=document.documentElement
-  root.dataset.arrival='profile'
-  const elements=document.querySelectorAll('.signature,.current-role,.archive-intro,.former,.socials,#compass')
-  // Wait for the text's actual final frame, including its stagger.
-  await Promise.allSettled(Array.from(elements).flatMap(el=>el.getAnimations().map(a=>a.finished)))
-  await new Promise(resolve=>setTimeout(resolve,1000))
-  hints.show()
 }
