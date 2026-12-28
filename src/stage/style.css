@@ -1,6 +1,8 @@
 @import '../orbit/type.css';
 @import '../orbit/style.css';
 @import '../goo/style.css';
+@import '../glass/style.css';
+@import '../compline/style.css';
 /* The page the worlds share: the words, the button between worlds, and the way
    everything comes into focus. */
 @property --iris{syntax:'<length>';inherits:false;initial-value:0px}
@@ -15,7 +17,7 @@ main{position:relative;isolation:isolate;overflow:hidden;min-height:max(260px,10
 .scene,.lens{position:absolute;isolation:isolate}
 .scene{inset:-4px;visibility:hidden}
 .lens{inset:4px}
-[data-scene=orbit] #orbit-scene,[data-scene=goo] #goo-scene,.scene.entering{visibility:visible}
+[data-scene=orbit] #orbit-scene,[data-scene=goo] #goo-scene,[data-scene=glass] #glass-scene,[data-scene=compline] #compline-scene,.scene.entering{visibility:visible}
 .scene.entering{z-index:1}
 .lens{transform-origin:50% 50%}
 @media(prefers-reduced-motion:no-preference){
@@ -31,7 +33,7 @@ main{position:relative;isolation:isolate;overflow:hidden;min-height:max(260px,10
 }
 .profile{top:calc(50% - clamp(94px,8vw,142px))}
 .profile-archive{bottom:max(22px,4svh,env(safe-area-inset-bottom));dynamic-range-limit:standard}
-[data-scene=orbit]:not([data-swap]) .profile{mix-blend-mode:normal}
+[data-scene=orbit]:not([data-swap]) .profile,[data-scene=glass]:not([data-swap]) :is(.profile,.profile-archive),[data-scene=compline]:not([data-swap]) :is(.profile,.profile-archive){mix-blend-mode:normal}
 .signature,.archive-intro{width:clamp(210px,24.2vw,510px);container-type:inline-size}
 h1{position:relative;margin:0;line-height:0;user-select:none;pointer-events:none}
 h1 img{display:block;width:100%;height:auto}
@@ -74,14 +76,14 @@ main a:focus-visible{outline:1px solid currentColor;outline-offset:2px}
 [data-arrival=loading] main{visibility:hidden}
 /* A world that is already visible would show through a hidden page. */
 [data-arrival=loading] main .scene{visibility:hidden}
-[data-arrival=scene] :is(.profile,.profile-archive,#compass,#switch,#next){visibility:hidden}
+[data-arrival=scene] :is(.profile,.profile-archive,#compass,#switch,#compline-tools,#next){visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
   @keyframes settle-type{from{opacity:0;filter:blur(4px);transform:translateY(-4px)}}
   @keyframes expose-scene{from{opacity:0}}
   @keyframes focus-scene{from{opacity:0;filter:blur(24px)}}
   .scene-ready[data-arrival=scene] #orbit-scene .lens{animation:expose-scene 1.4s linear backwards}
-  .scene-ready #goo-scene .lens{animation:focus-scene 1.6s cubic-bezier(.3,.1,.3,1) backwards}
-  [data-arrival=profile] :where(.signature,.current-role,.archive-intro,.former,.socials,#compass,#shape,#style,#next){animation:settle-type .9s ease-out backwards}
+  .scene-ready :is(#goo-scene,#glass-scene,#compline-scene) .lens{animation:focus-scene 1.6s cubic-bezier(.3,.1,.3,1) backwards}
+  [data-arrival=profile] :where(.signature,.current-role,.archive-intro,.former,.socials,#compass,#shape,#style,#compline-tools,#next){animation:settle-type .9s ease-out backwards}
   [data-arrival=profile] :is(.former,.current-role){animation-delay:.16s}
   [data-arrival=profile] :is(.socials,#next){animation-delay:.29s}
 }

@@ -1,0 +1,17 @@
+#glass-scene{background:#050506}
+#glass-field{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:-4px}
+#glass-field:focus:not(:focus-visible){outline:none}
+#glass-field:focus-visible{outline:1px solid #8b8a92}
+@media(pointer:fine){#glass-field:not(.near){cursor:none}}
+/* The ring from Orbit, smaller. */
+#glass-cursor{position:absolute;left:-14px;top:-14px;width:28px;height:28px;overflow:visible;pointer-events:none;visibility:hidden;mix-blend-mode:exclusion;fill:#ffffff1a;stroke:#fff}
+#glass-cursor>*{vector-effect:non-scaling-stroke;transform:scale(.64);transition:transform .28s cubic-bezier(.2,.9,.25,1.15)}
+#glass-cursor.over>*{transform:scale(1.7)}
+#glass-cursor.held>*{transform:scale(1.35)}
+#glass-cursor path{stroke-width:.75}
+@media(prefers-reduced-motion:reduce){#glass-cursor>*{transition:none}}
+#glass-cursor.up{visibility:visible}
+#glass{display:block;position:absolute;inset:0;width:100%;height:100%}
+/* Without a renderer, only the glow behind the glass. */
+#glass-scene.failed{background:radial-gradient(ellipse at 68% 46%,#34323a,transparent 38%),#050506}
+#glass-scene.failed #glass-field{visibility:hidden}
