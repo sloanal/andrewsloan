@@ -42,6 +42,7 @@ If a request seems to need the text moved or changed, say so and ask first.
 | `index.html` | The words, every background's markup, and a small script that picks one before first paint |
 | `src/stage/main.js` | The `WORLDS` list, first arrival, and the Next transition |
 | `src/stage/style.css` | Shared layout: the words, buttons, scenes, transition, small screens |
+| `src/stage/tilt.js` | Which way a phone is tipped, for any background that wants it. Glass and Compline do |
 | `src/orbit/` | Orbit: a small gravity simulation, on black |
 | `src/goo/` | Goo: liquid held by rigid circles, with Shape and Style buttons |
 | `src/glass/` | Glass: metal solids dropped on a tilting pane of frosted glass, drawn in letters |
@@ -116,6 +117,11 @@ that, keep it on a branch and open it with `?scene=NAME`.
   Instructions go in the `sr-only` paragraph.
 - Respond to mouse, touch and keyboard. Listeners on `document` do nothing unless this
   background is the one showing.
+- To answer to a phone being tipped, use `Tilt` from `src/stage/tilt.js`: `start()` in
+  `enter()`, `stop()` in `leave()`. iPhones ask permission on the first touch, so it must
+  also work without.
+- On phones, the foot of anything in the bottom right corner sits at
+  `max(var(--corner),env(safe-area-inset-bottom))`, level with the last line of the text.
 - Respect `prefers-reduced-motion`.
 - Stay smooth. Stop drawing when it is left or the tab is hidden, and lower the
   resolution on slow machines. No flashes or flicker.

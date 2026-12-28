@@ -6,7 +6,7 @@
 /* The page the worlds share: the words, the button between worlds, and the way
    everything comes into focus. */
 @property --iris{syntax:'<length>';inherits:false;initial-value:0px}
-:root{color-scheme:dark;--edge:clamp(24px,5.5vw,110px);--corner:24px;--page:#f7d792;color:#e5dfd6;background:#000;dynamic-range-limit:no-limit}
+:root{color-scheme:dark;--edge:clamp(24px,5.5vw,110px);--corner:24px;/* On phones the last line's underline sits level with the foot of the buttons across from it. */--foot:calc(max(var(--corner),env(safe-area-inset-bottom)) - 7.5px);--page:#f7d792;color:#e5dfd6;background:#000;dynamic-range-limit:no-limit}
 :root[data-scene=goo]{color-scheme:light;background:var(--page)}
 *{box-sizing:border-box}
 body{margin:0;background:inherit}
@@ -47,7 +47,8 @@ h1 img{display:block;width:100%;height:auto}
 .current-role{position:relative;margin:1.05em 0 0}
 .former{margin:1.25em 0 0}
 .former h2{color:#b9b6b0;font:inherit;margin:0 0 .48em}
-[data-scene=goo] .former h2{color:#c9c5bd}
+/* The same ink as the other words, let down a little. */
+[data-scene=goo] .former h2{color:#ffffffbf}
 .work{list-style:none;display:grid;gap:.26em;margin:0;padding:0}
 :is(.work,.current-role) a{pointer-events:auto;color:inherit;text-underline-offset:.2em;text-decoration-color:#ffffff88}
 [data-scene=orbit] .work a{text-decoration-color:currentColor}
@@ -91,12 +92,13 @@ main a:focus-visible{outline:1px solid currentColor;outline-offset:2px}
   :root{--edge:24px;--corner:18px}
   .profile,.profile-archive{width:min(74vw,320px)}
   .profile{top:clamp(24px,6svh,60px)}
+  .profile-archive{bottom:var(--foot)}
   .signature,.archive-intro{width:clamp(125px,35vw,200px)}
 }
 @media(max-height:460px) and (orientation:landscape){
   :root{--corner:16px}
   .profile{top:20px}
-  .profile-archive{bottom:max(9px,env(safe-area-inset-bottom))}
+  .profile-archive{bottom:var(--foot)}
   .signature,.archive-intro{width:165px}
   .former{margin-top:.75em}
 }
