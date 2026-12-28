@@ -3,6 +3,7 @@ import {Journey} from './journey.js'
 import {Sound} from './sound.js'
 import {Legible} from './legible.js'
 import {css} from './palettes.js'
+import {Tilt} from '../stage/tilt.js'
 
 const $=id=>document.getElementById(id)
 const field=$('compline-field'),scene=$('compline-scene'),page=document.querySelector('main'),canvas=$('compline'),ring=$('compline-cursor'),arc=ring.querySelector('.arc'),status=$('feedback')
@@ -24,7 +25,7 @@ function read(){
 
 function start(){
   const press=new Press(canvas,{phone:touch}),sound=new Sound,words=new Legible(press),root=document.documentElement;sound.on=false
-  let quality=1,heavy=0,last=0,shown=0,awake=false,animation=0,stale=false,entered=false,due=0,painted=0,drop=0,swatch=null,spot=null,drew=0,held=0,holding=0,sheet
+  let quality=1,heavy=0,last=0,shown=0,awake=false,animation=0,stale=false,entered=false,due=0,painted=0,drop=0,swatch=null,spot=null,drew=0,held=0,hold=null,aside=[0,0],sheet
   function size(){
     sheet=read();const most=Math.sqrt((touch?1.5e6:3.1e6)/(sheet.w*sheet.h));press.resize(sheet.w,sheet.h,Math.max(.6,Math.min(devicePixelRatio||1,most)*quality));press.window(sheet);words.place(sheet.words,sheet.w,sheet.h,sheet.tall)
   }
@@ -49,26 +50,41 @@ function start(){
     // If the machine is labouring, print a little smaller.
     if(drew){const late=now-drew;drew=0;if(late>42&&late<300)heavy++;else heavy=Math.max(0,heavy-.6);if(heavy>12&&quality>.5){quality=Math.max(.5,quality*.84);heavy=0;size()}}
     const raw=last?now-last:BEAT;if(raw<BEAT-4)return
-    last=raw>BEAT*3?now:last+BEAT;drew=now;const beat=Math.min(raw,BEAT*2)/1000;journey.update(beat)
+    last=raw>BEAT*3?now:last+BEAT;drew=now;const beat=Math.min(raw,BEAT*2)/1000;step();journey.update(beat)
     const still=journey.state==='rest'&&journey.clock>1.5,px=still&&settled&&journey.beat%8?null:press.glimpse();if(px){swatch=px;words.look(px,still&&!settled,journey.state==='walk',journey.state==='walk'&&journey.p>.45?journey.stages.get(journey.step+1)?.take.inks:null);settled=still}dress();words.step(beat,root)
     shown+=(journey.progress()-shown)*Math.min(1,raw/160);phase(shown)
     if(now-painted>250){painted=now;paint()}
     if(sound.tick(journey.now.def.damp)&&journey.wet()!==null)ripple()
   }
+  // Where to stand: aside with the pointer or a drag, and round the other way from a tipped
+  // phone, as if looking in through a window.
+  const tilt=new Tilt(field),within=v=>Math.max(-1,Math.min(1,v)),step=()=>{journey.pointer=aside.map((v,i)=>within(v-tilt.at[i]))}
   function walk(){
     if(!awake)return
     if(journey.state==='opening')journey.settle()
     if(journey.go()){say('Walking on');sound.place(journey.now.leg.kind,journey.now.i)}
   }
-  const release=()=>{holding=0;clearTimeout(held);journey.hurry=false}
-  field.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;e.preventDefault();field.focus({preventScroll:true});holding=1;walk();clearTimeout(held);held=setTimeout(()=>{if(holding)journey.hurry=true},420)})
+  const release=()=>{hold=null;clearTimeout(held);journey.hurry=false}
+  field.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;e.preventDefault();field.focus({preventScroll:true});
+    // A finger may be about to drag, so it only walks on once it lifts or stays put.
+    const finger=e.pointerType!=='mouse',on=()=>{if(finger)aside=[0,0];walk()};hold={x:e.clientX,y:e.clientY,aside,finger,on};if(!finger)on()
+    clearTimeout(held);held=setTimeout(()=>{if(!hold||hold.moved)return;if(finger){on();hold.aside=aside;hold.spent=true}journey.hurry=true},420)
+  })
+  field.addEventListener('pointerup',e=>{if(e.isPrimary&&hold?.finger&&!hold.moved&&!hold.spent)hold.on()})
   for(const n of ['pointerup','pointercancel','blur'])addEventListener(n,release)
   field.addEventListener('contextmenu',e=>e.preventDefault())
   let from=[-1,-1]
   // Listen on the whole page, so the hood still turns while someone reads.
   page.addEventListener('pointermove',e=>{
     if(!awake)return
-    const home=field.getBoundingClientRect(),x=e.clientX-home.left,y=e.clientY-home.top;journey.pointer=[x/sheet.w*2-1,y/sheet.h*2-1]
+    if(e.pointerType!=='mouse'){
+      if(!hold?.finger||!e.isPrimary)return
+      const dx=e.clientX-hold.x,dy=e.clientY-hold.y;if(Math.hypot(dx,dy)>8)hold.moved=true
+      // Less than half the page is all the way.
+      if(hold.moved)aside=[within(hold.aside[0]+dx/sheet.w*2.4),within(hold.aside[1]+dy/sheet.h*2.4)]
+      return
+    }
+    const home=field.getBoundingClientRect(),x=e.clientX-home.left,y=e.clientY-home.top;aside=[x/sheet.w*2-1,y/sheet.h*2-1]
     // Near the words and the buttons the ordinary pointer comes back.
     if(e.pointerType==='mouse'){
       const near=!!e.target.closest?.('a,button')||sheet.words.some(([a,b,c,d])=>x>a-20&&x<c+20&&y>b-20&&y<d+20)||corners.some(el=>{const b=el.getBoundingClientRect();return e.clientX>b.left-28&&e.clientY>b.top-28&&e.clientY<b.bottom+28})
@@ -102,13 +118,13 @@ function start(){
   for(const el of [field,...document.querySelectorAll('[data-text]')])watch.observe(el)
   document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(animation);animation=0;last=0;if(sound.ready&&sound.on)document.hidden?sound.c.suspend():awake&&sound.c.resume();wake()})
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(animation);animation=-1;scene.classList.add('failed')})
-  if(import.meta.env.DEV)window.compline={journey,press,sound,words,size,frame(dt){journey.update(dt);words.look(press.glimpse(true));words.step(dt,root)},stop(){cancelAnimationFrame(animation);animation=-1}}
+  if(import.meta.env.DEV)window.compline={journey,tilt,press,sound,words,size,frame(dt){journey.update(dt);words.look(press.glimpse(true));words.step(dt,root)},stop(){cancelAnimationFrame(animation);animation=-1}}
   return {
     prepare(){if(stale){stale=false;size();journey.relay()}journey.update(0);const px=press.glimpse(true);words.look(px,true);dress();words.step(9,root);journey.update(0);paint()},
     // Resolves when the words may come in.
-    enter(){awake=true;last=0;clearTimeout(calmly);calmly=setTimeout(()=>root.style.setProperty('--compline-fade','2.4s'),3200);if(sound.ready&&sound.on)sound.c.resume();wake();return wait(calm?0:900).then(()=>{entered=true})},
+    enter(){awake=true;last=0;tilt.start();clearTimeout(calmly);calmly=setTimeout(()=>root.style.setProperty('--compline-fade','2.4s'),3200);if(sound.ready&&sound.on)sound.c.resume();wake();return wait(calm?0:900).then(()=>{entered=true})},
     // They wait wherever they were.
-    leave(){release();awake=false;clearTimeout(calmly);root.style.removeProperty('--compline-fade');cancelAnimationFrame(animation);animation=0;journey.hand=null;ring.classList.remove('up');if(sound.ready)sound.c.suspend()}
+    leave(){release();tilt.stop();awake=false;clearTimeout(calmly);root.style.removeProperty('--compline-fade');cancelAnimationFrame(animation);animation=0;journey.hand=null;ring.classList.remove('up');if(sound.ready)sound.c.suspend()}
   }
 }
 

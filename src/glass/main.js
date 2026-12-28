@@ -1,5 +1,6 @@
 import {Bodies} from './bodies.js'
 import {renderer} from './render.js'
+import {Tilt} from '../stage/tilt.js'
 
 const $=id=>document.getElementById(id)
 const field=$('glass-field'),scene=$('glass-scene'),page=document.querySelector('main'),canvas=$('glass'),status=$('feedback'),ring=$('glass-cursor')
@@ -7,7 +8,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
 const say=text=>{status.textContent=text}
 
 async function start(){
-  const bodies=new Bodies(calm),mark=document.querySelector('.signature img')
+  const bodies=new Bodies(calm),tilt=new Tilt(field,()=>wake()),mark=document.querySelector('.signature img')
   await mark.decode().catch(()=>{})
   let view=renderer(canvas),unit=1,awake=false,paused=false,animation=0,last=0,settling=0
   let pointer=null,press=null,caret=null,rays=innerWidth>650?22:14,most=rays,tries=3,slow=0,frames=0,late=0,still=0,mouse=false,words=[]
@@ -83,8 +84,9 @@ async function start(){
     animation=0
     const delta=last?now-last:16;last=now
     if(!paused){
-      // The glass leans toward the pointer, except while a hand is on something.
-      bodies.lean(bodies.held?null:caret||pointer)
+      // The glass leans the way a phone is tipped, or else toward the pointer, except
+      // while a hand is on something.
+      bodies.lean(caret||(bodies.held||tilt.live?null:pointer),tilt.at)
       if(bodies.held){const [x,y]=view.see([pointer.x,pointer.y],-bodies.held.z);bodies.pull={x:x+press.dx,y:y+press.dy}}
       bodies.step(Math.min(delta/1000,1/30))
     }
@@ -162,19 +164,19 @@ async function start(){
   layout();begin();view.draw(bodies.list,{rays,tilt:bodies.lie,sunk:bodies.sunk})
   const watch=new ResizeObserver(()=>{clearTimeout(settling);settling=setTimeout(layout,60)})
   for(const el of [field,...document.querySelectorAll('[data-text]')])watch.observe(el)
-  if(import.meta.env.DEV)window.glass={bodies,get view(){return view},get rays(){return rays},add,begin}
+  if(import.meta.env.DEV)window.glass={bodies,tilt,get view(){return view},get rays(){return rays},add,begin}
   let met=false
   return {
     // Whatever was left here is still here, and falls again.
     enter(){
-      awake=true;last=0
+      awake=true;last=0;tilt.start()
       if(met&&!calm)bodies.again()
       met=true;view.restart();wake()
       return new Promise(done=>setTimeout(done,calm?0:900))
     },
     // The words have stopped moving by now, so this is where they really are.
     settled(){clear();wake()},
-    leave(){release();pointer=caret=null;point();awake=false;cancelAnimationFrame(animation);animation=0}
+    leave(){release();tilt.stop();pointer=caret=null;point();awake=false;cancelAnimationFrame(animation);animation=0}
   }
 }
 

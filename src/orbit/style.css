@@ -22,11 +22,12 @@
 @media(pointer:fine){.profile-cursor-area,.next-cursor-area{pointer-events:auto}#field{cursor:none}#field.rotating{cursor:grabbing}}
 @media(max-width:650px){
   #orbit-scene{--profile-top:clamp(24px,6svh,60px);--profile-width:min(74vw,320px)}
-  #compass{bottom:max(16px,env(safe-area-inset-bottom))}
+  /* Face on, the dial's foot is level with the last line of the words. */
+  #compass{bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) - 11px)}
 }
 @media(max-height:460px) and (orientation:landscape){
   #orbit-scene{--profile-top:20px}
-  #compass{bottom:max(21px,env(safe-area-inset-bottom))}
+  #compass{bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) - 11px)}
 }
 /* Without a renderer, or while it is very late, a still dusk stands in. */
 :is(html:not([data-arrival]),.failed) #field{visibility:hidden}

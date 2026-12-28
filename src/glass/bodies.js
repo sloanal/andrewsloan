@@ -85,11 +85,11 @@ export class Bodies{
     for(const b of this.list){b.x*=width/this.width;b.y*=height/this.height}
     this.width=width;this.height=height;this.rouse()
   }
-  // Lean toward a point on the glass. The middle is level and the edges are steep.
-  lean(p){
-    let x=0,y=0
-    if(p){
-      x=hold(p.x/this.width*2-1,-1,1);y=hold(p.y/this.height*2-1,-1,1)
+  // Lean toward a point on the glass, or the way a phone is tipped. The middle is level
+  // and the edges are steep.
+  lean(p,tip=[0,0]){
+    let [x,y]=p?[hold(p.x/this.width*2-1,-1,1),hold(p.y/this.height*2-1,-1,1)]:tip
+    if(x||y){
       const far=Math.min(1,Math.hypot(x,y))||1,t=hold((far-.12)/.88,0,1),k=t*t*(3-2*t)*STEEP/far;x*=k;y*=k
     }
     if(Math.abs(x-this.want[0])+Math.abs(y-this.want[1])>.004){this.want=[x,y];this.rouse()}

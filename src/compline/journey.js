@@ -7,7 +7,7 @@ import {dice,clamp,mix,ease,gentle,damp} from './random.js'
 
 const {Vector3,Vector4,Matrix4,Quaternion}=THREE,UP=new Vector3(0,1,0)
 const BODIES={moon:0,sun:1,crescent:2,planet:3},BIG={moon:1,sun:1.05,crescent:.95,planet:2.35}
-const EVERY=.25,LEDGE=6.6,STAND=5,PACE=3.25,FAR=1e3
+const EVERY=.25,LEDGE=6.6,STAND=5,PACE=3.25,FAR=1e3,ROOM=.4,REACH=.85
 const V=a=>new Vector3(a[0],a[1],a[2])
 const aim=(from,to)=>{const m=new Matrix4().lookAt(from,to,UP);return new Quaternion().setFromRotationMatrix(m)}
 const turnOf=m=>{const e=m.elements;return Math.atan2(e[8],e[10])}
@@ -68,7 +68,7 @@ function edging(shape,wide=1.1){
 
 export class Journey{
   constructor(press,{words,seed,step=0,force={},calm=false,on={}}){
-    this.press=press;this.words=words;this.beat=0;this.seed=seed;this.step=step;this.calm=calm;this.on=on;this.list=new Itinerary(seed,{...force,step});this.time=0;this.stages=new Map;this.state='opening';this.clock=0;this.haste=1;this.pointer=[0,0];this.lean=[0,0];this.fade=0
+    this.press=press;this.words=words;this.beat=0;this.seed=seed;this.step=step;this.calm=calm;this.on=on;this.list=new Itinerary(seed,{...force,step});this.time=0;this.stages=new Map;this.state='opening';this.clock=0;this.haste=1;this.pointer=[0,0];this.lean=[0,0];this.give=[ROOM,ROOM];this.fade=0
     this.walker=new Pilgrim(press);press.scene.add(this.walker.mesh);this.position=new Vector3;this.turn=new Quaternion;this.focus=new Vector3;this.sun=new Vector3;this.reveal=0;this.colour={}
     this.air();this.soles();this.begin()
   }
@@ -121,6 +121,13 @@ export class Journey{
     const feet=this.spot(s),flat=Math.hypot(look.x-p.x,look.z-p.z),low=Math.atan2(feet.y-p.y,Math.hypot(feet.x-p.x,feet.z-p.z)),most=low+half-.05;if(Math.atan2(look.y-p.y,flat)>most)look.y=p.y+Math.tan(most)*flat
     const wide=Math.atan(Math.tan(half)*aspect)*.74,off=Math.atan2(feet.x-p.x,feet.z-p.z),to=Math.atan2(look.x-p.x,look.z-p.z),miss=((off-to+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(miss)>wide){const a=off-Math.sign(miss)*wide;look.x=p.x+Math.sin(a)*flat;look.z=p.z+Math.cos(a)*flat}
     return {p,look,fov:c.fov,in:(!take.jamb&&c.in||[]).map(q),out:(c.out||[]).map(q)}
+  }
+  // How far there is to step aside, left and right, before the stone.
+  room(s){
+    if(s.room?.take===s.take&&s.room.aspect===this.press.camera.aspect)return s.room.ways
+    const v=this.view(s),side=new Vector3(1,0,0).applyQuaternion(aim(v.p,v.look)),ray=new THREE.Raycaster;ray.far=REACH+1;for(const g of [s.body,s.gate])g.updateMatrixWorld(true)
+    const ways=[-1,1].map(k=>{ray.set(v.p,side.clone().multiplyScalar(k));const hit=ray.intersectObjects([s.body.children[0],s.gate.children[0]],false)[0];return clamp((hit?.distance??FAR)-.45,Math.min(ROOM,(hit?.distance??FAR)*.6),REACH)})
+    s.room={take:s.take,aspect:this.press.camera.aspect,ways};return ways
   }
   spot(s){return s.path.at(s.stand,new Vector3).applyMatrix4(s.frame)}
   facing(s){const a=s.path.at(s.stand-.5,new Vector3),b=s.path.at(s.stand+.5,new Vector3);return Math.atan2(a.x-b.x,a.z-b.z)+turnOf(s.frame)}
@@ -244,9 +251,10 @@ export class Journey{
     const wander=Math.sin(this.time*.13)*.35;walker.gaze=this.state==='walk'?[-walker.turning*.25,.04]:[-this.lean[0]*.75+wander*.4,this.lean[1]*.2-.04];walker.update(dt,this.time,{heading,lamp:this.lantern,wind:(this.now.def.wind||1)*(1-(this.colour.gloom||0)*.85)})
     if(walker.stepped){this.on.step?.(this.now);this.print(heading)}
     const inside=clamp(this.tunnelness());walker.dim.value=inside*.75
-    // Camera: a little give toward the pointer, and otherwise perfectly still.
-    for(let i=0;i<2;i++)this.lean[i]=mix(this.lean[i],this.pointer[i],damp(1.3,real));const c=press.camera,quiet=this.calm?0:1
-    const ox=this.lean[0]*.4*quiet,oy=-this.lean[1]*.16*quiet;this.level(c,this.turn);c.position.copy(this.position).add(new Vector3(ox,oy,0).applyQuaternion(this.turn));c.quaternion.multiply(new Quaternion().setFromAxisAngle(UP,ox*.02-this.lean[0]*.018*quiet))
+    // Camera: a little give toward the pointer, and otherwise perfectly still. Less of it on the move.
+    for(let i=0;i<2;i++)this.lean[i]=mix(this.lean[i],this.pointer[i],damp(2,real));const c=press.camera,quiet=this.calm?0:1
+    const aside=this.state==='walk'?[ROOM,ROOM]:this.room(this.now);for(let i=0;i<2;i++)this.give[i]=mix(this.give[i],aside[i],damp(1,real))
+    const ox=this.lean[0]*this.give[this.lean[0]<0?0:1]*quiet,oy=-this.lean[1]*.24*quiet;this.level(c,this.turn);c.position.copy(this.position).add(new Vector3(ox,oy,0).applyQuaternion(this.turn));c.quaternion.multiply(new Quaternion().setFromAxisAngle(UP,-this.lean[0]*.02*quiet))
     c.fov=this.lensOf(this.fov);const near=c.position.distanceTo(walker.position);this.near=mix(this.near??near,Math.max(6,Math.min(20,near)),damp(2,real||1));u.uFocus.value=this.near
     press.light(this.focus,this.sun);press.print.uniforms.uFade.value=this.fade
     this.beckon(real);const wet=this.wet();press.draw({water:wet,portal:true,shaft:this.colour.shaft})
