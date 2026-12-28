@@ -1,0 +1,30 @@
+#goo-scene{--ink:#1b1918;color:var(--ink);background:var(--page)}
+#goo-field{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:-4px}
+#goo-field:focus:not(:focus-visible){outline:none}
+#goo-field[data-hand=ready]{cursor:grab}
+#goo-field[data-hand=holding]{cursor:grabbing}
+#goo-field[data-hand=size]{cursor:nwse-resize}
+#goo-field[data-hand=add]{cursor:none}
+/* Bare paper until there is a first frame to show. */
+#goo-field>canvas{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.drawn #goo-field>canvas{opacity:1}
+#goo-field>svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* Two boxed words in the corner, inked like the drawing. */
+#switch{position:absolute;right:max(var(--corner),env(safe-area-inset-right));bottom:max(var(--corner),env(safe-area-inset-bottom));display:flex;align-items:stretch;gap:8px}
+#switch[hidden]{display:none}
+#switch button{position:relative;color:var(--ink)}
+/* Side by side, neither may reach over the other. */
+#shape::before{right:-4px}
+#style::before{left:-4px}
+@media(hover:hover){#switch button:hover{background:var(--ink);color:var(--page)}}
+#shape,#style{display:flex;align-items:center;justify-content:center;gap:5px}
+#shape svg,#style svg{width:10px;height:10px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.1}
+#switch .turn{transition:rotate .6s cubic-bezier(.3,.1,.2,1)}
+#switch .sign .full{fill:currentColor;stroke:none}
+@media(prefers-reduced-motion:reduce){#switch .turn{transition:none}}
+@media(max-width:650px) and (orientation:portrait){
+  #switch{flex-direction:column}
+  #shape::before{right:-11px;bottom:-4px}
+  #style::before{left:-11px;top:-4px}
+}

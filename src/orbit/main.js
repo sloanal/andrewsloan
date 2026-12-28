@@ -1,4 +1,4 @@
-import {approachTravel,gestureHints,revealProfile} from './arrival.js'
+import {approachTravel,gestureHints} from './arrival.js'
 import {System,radius,FIXED_STEP} from './physics.js'
 import {lightLayer} from './light.js'
 import {Plate} from './plate.js'
@@ -10,7 +10,6 @@ let bodyCount=5,massSetting=75
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const system=new System()
 system.reset(bodyCount)
-const root=document.documentElement
 async function start(){
   const lighting=await lightLayer($('light'))
   const hints=gestureHints(lighting.exposeCue,reduced)
@@ -22,11 +21,11 @@ async function start(){
   const pointers=new Map()
   let pair=null,dialDrag=null
   const arrivalDuration=3600
-  let arriving=!reduced,arrivalTime=0
+  let arriving=false,arrivalTime=0,awake=false,landed=null
   plate.pitch=reduced?OPEN_PITCH:APPROACH_PITCH
   function invalidate(){
     dirty=true
-    if(ready&&!animation&&!document.hidden)animation=requestAnimationFrame(tick)
+    if(awake&&ready&&!animation&&!document.hidden)animation=requestAnimationFrame(tick)
   }
   function takeCamera(){
     if(arriving){arriving=false;desiredPitch=plate.pitch}
@@ -149,7 +148,7 @@ async function start(){
 
   const arrows={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}
   document.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat&&e.key===' ')return
+    if(!awake||e.defaultPrevented||e.key===' '&&e.target.closest?.('button')||e.metaKey||e.ctrlKey||e.altKey||e.repeat&&e.key===' ')return
     if(e.key==='Escape'){clearGesture();flatten();return}
     if(e.key.toLowerCase()==='r'){reset();return}
     if(['2','3','4','5'].includes(e.key)){bodyCount=Number(e.key);reset();return}
@@ -211,10 +210,6 @@ async function start(){
     animation=0
     const delta=last?Math.max(0,now-last):0;last=now
     const elapsed=Math.min(delta/1000,.09)
-    if(!root.dataset.arrival){arriving=false;plate.pitch=desiredPitch;void revealProfile(hints)}
-    if(root.dataset.arrival==='loading'){
-      root.dataset.arrival='scene';root.classList.add('scene-ready')
-    }
     if(!paused){
       accumulator+=elapsed*(reduced?.035:.122)
       while(accumulator>=FIXED_STEP){system.step(FIXED_STEP);accumulator-=FIXED_STEP}
@@ -227,7 +222,7 @@ async function start(){
       plate.pitch=desiredPitch=APPROACH_PITCH+(OPEN_PITCH-APPROACH_PITCH)*approachTravel(t)
       if(t===1)arriving=false
     }
-    if(!arriving&&root.dataset.arrival==='scene')void revealProfile(hints)
+    if(!arriving&&landed){landed();landed=null}
     const moving=onApproach||Math.abs(plate.pitch-desiredPitch)+Math.abs(plate.yaw-desiredYaw)>.0001
     updatePreview(now)
     if(paused&&!dirty&&!moving&&!gesture){last=0;return}
@@ -250,11 +245,27 @@ async function start(){
     cancelAnimationFrame(animation);animation=0;last=0
     if(!document.hidden)invalidate()
   })
-  ready=true;invalidate()
+  ready=true
+  return {
+    // The camera swings down onto the system. Resolves once it has settled.
+    enter(still=reduced){
+      awake=true;last=0;arriving=!still;arrivalTime=0
+      plate.pitch=desiredPitch=still?OPEN_PITCH:APPROACH_PITCH
+      return new Promise(done=>{landed=done;invalidate()})
+    },
+    settled(){if(awake)hints.show()},
+    leave(){
+      clearGesture();takeCamera();hints.hide()
+      awake=false;cancelAnimationFrame(animation);animation=0
+      landed?.();landed=null
+    }
+  }
 }
-try{await start()}
-catch(error){
-  delete root.dataset.arrival
-  compass.hidden=true
-  console.warn('Orbital rendering unavailable:',error.message)
+export async function mount(){
+  try{return await start()}
+  catch(error){
+    compass.hidden=true;$('orbit-scene').classList.add('failed')
+    console.warn('Orbital rendering unavailable:',error.message)
+    return {enter(){},leave(){}}
+  }
 }
