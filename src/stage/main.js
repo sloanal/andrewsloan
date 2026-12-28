@@ -3,7 +3,9 @@
 const root=document.documentElement,$=id=>document.getElementById(id)
 const WORLDS=[
   {name:'orbit',scene:$('orbit-scene'),load:()=>import('../orbit/main.js')},
-  {name:'goo',scene:$('goo-scene'),load:()=>import('../goo/main.js')}
+  {name:'goo',scene:$('goo-scene'),load:()=>import('../goo/main.js')},
+  {name:'glass',scene:$('glass-scene'),load:()=>import('../glass/main.js')},
+  {name:'compline',scene:$('compline-scene'),load:()=>import('../compline/main.js')}
 ]
 const next=$('next'),status=$('feedback'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches
 const wait=ms=>new Promise(done=>setTimeout(done,ms))
@@ -18,10 +20,16 @@ function name(){
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(WORLDS[here].scene).backgroundColor
 }
 
+// The address always says which world this is, so it can be copied and sent to someone.
+function mark(asked=''){
+  const {name}=WORLDS[here],query=new URLSearchParams(asked);query.set('scene',name)
+  history.replaceState({scene:name},'',`${location.pathname}?${query}${location.hash}`)
+}
+
 // The words settle in: a short pull of focus, line by line.
 async function reveal(){
   root.dataset.arrival='profile'
-  const words=document.querySelectorAll('.signature,.current-role,.archive-intro,.former,.socials,#compass,#switch *,#next')
+  const words=document.querySelectorAll('.signature,.current-role,.archive-intro,.former,.socials,#compass,#switch *,#compline-tools,#next')
   await Promise.allSettled([...words].flatMap(el=>el.getAnimations().map(a=>a.finished)))
 }
 
@@ -62,8 +70,7 @@ async function go(){
   await Promise.allSettled([rest,...run.map(a=>a.finished)])
   here=WORLDS.indexOf(to);name();delete root.dataset.swap
   to.scene.classList.remove('entering');for(const a of run)a.cancel()
-  // A refresh rolls the dice again, but the back button returns to this world.
-  history.replaceState({scene:to.name},'',location.pathname)
+  mark()
   status.textContent='Background changed'
   moving=false
   await landed;await wait(1000);if(!moving&&WORLDS[here]===to)live.settled?.()
@@ -72,5 +79,5 @@ async function go(){
 next.addEventListener('click',go)
 // Reaching for the button is enough to start getting the next world ready.
 for(const hint of ['pointerenter','pointerdown','focus'])next.addEventListener(hint,()=>{if(!moving)void mounted(after())})
-history.replaceState({scene:WORLDS[here].name},'')
+mark(location.search)
 arrive().then(()=>after().load(),error=>{delete root.dataset.arrival;moving=false;console.warn('Background unavailable:',error.message)})

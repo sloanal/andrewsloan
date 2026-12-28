@@ -8,7 +8,7 @@
   <script>
     // Every visit lands in a world picked at random. ?scene= asks for one by name.
     (root=>{
-      const worlds=['orbit','goo'],asked=new URLSearchParams(location.search).get('scene')
+      const worlds=['orbit','goo','glass','compline'],asked=new URLSearchParams(location.search).get('scene')
       const back=performance.getEntriesByType('navigation')[0]?.type==='back_forward'&&history.state?.scene
       root.dataset.scene=[asked,back].find(w=>worlds.includes(w))||worlds[Math.floor(Math.random()*worlds.length)]
       if(root.dataset.scene==='goo')document.querySelector('meta[name=theme-color]').content='#f7d792'
@@ -68,6 +68,21 @@
     <button id="shape" class="boxed" type="button" aria-label="Next shape"><svg class="sign" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.6 4.7H1.2V10.9H7.4V7.7"/><circle cx="7.8" cy="4.3" r="3.3"/></svg>Shape <svg class="turn" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.4 6A4.4 4.4 0 1 1 8.7 2.5"/><path d="M9.1 .4V2.9H6.6"/></svg></button>
     <button id="style" class="boxed" type="button" aria-label="Next style"><svg class="sign" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path class="full" d="M6 1.4A4.6 4.6 0 0 1 6 10.6Z"/></svg>Style <svg class="turn" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.4 6A4.4 4.4 0 1 1 8.7 2.5"/><path d="M9.1 .4V2.9H6.6"/></svg></button>
   </div>
+  </div></div>
+  <div class="scene" id="glass-scene"><div class="lens">
+  <div id="glass-field" tabindex="0" role="group" aria-label="Metal solids on frosted glass, drawn in letters" aria-describedby="glass-gestures">
+    <canvas id="glass" aria-hidden="true"></canvas>
+    <svg id="glass-cursor" viewBox="-14 -14 28 28" aria-hidden="true"><circle r="12.5"/><path d="M-3.5 0H3.5M0 -3.5V3.5"/></svg>
+  </div>
+  <p id="glass-gestures" class="sr-only">You are looking up through a pane of frosted glass. Click or tap to drop a metal solid onto it, sharp where it touches the glass and blurred further off. Move toward the edges to tilt the glass, so that things topple and slide. Drag a solid to move it. With the keyboard, use arrow keys to aim and tilt, Enter to drop, Delete to lift the newest one away, Space to pause and R to start again.</p>
+  </div></div>
+  <div class="scene" id="compline-scene"><div class="lens">
+  <div id="compline-field" tabindex="0" role="group" aria-label="A cloaked figure crossing an enormous stone building" aria-describedby="compline-gestures">
+    <canvas id="compline" aria-hidden="true"></canvas>
+  </div>
+  <p id="compline-gestures" class="sr-only">Click or tap, and the figure walks on to the next doorway, where another place comes out of the mist. Hold to hurry. With the keyboard, Space or Enter walks on, M turns the sound on or off, and P saves a picture.</p>
+  <div id="compline-tools"><button id="compline-snapshot" class="boxed" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M.9 3.7H3.4L4.4 2.1H7.6L8.6 3.7H11.1V10.2H.9Z"/><circle cx="6" cy="6.8" r="1.9"/></svg><span>Snapshot</span></button><button id="compline-sound" class="boxed" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M.8 4.3H2.9L5.8 1.9V10.1L2.9 7.7H.8Z"/><path class="waves" d="M7.8 4.3A2.5 2.5 0 0 1 7.8 7.7M9.4 2.7A4.7 4.7 0 0 1 9.4 9.3"/><path class="off" d="M8 4.5L11 7.5M11 4.5L8 7.5"/></svg><span>Sound on</span></button></div>
+  <svg id="compline-cursor" viewBox="-14 -14 28 28" aria-hidden="true"><g><circle class="rim" r="12.5"/><circle class="arc" r="12.5" pathLength="1"/></g><path d="M-3.5 0H3.5M0 -3.5V3.5"/></svg>
   </div></div>
   <div class="profile">
     <div class="signature" data-text>

@@ -44,9 +44,12 @@ If a request seems to need the text moved or changed, say so and ask first.
 | `src/stage/style.css` | Shared layout: the words, buttons, scenes, transition, small screens |
 | `src/orbit/` | Orbit: a small gravity simulation, on black |
 | `src/goo/` | Goo: liquid held by rigid circles, with Shape and Style buttons |
+| `src/glass/` | Glass: metal solids dropped on a tilting pane of frosted glass, drawn in letters |
+| `src/compline/` | Compline: a cloaked figure walking through endless printed places, with Snapshot and Sound buttons. Also takes `?place=` and `?ink=` (names in `places.js` and `palettes.js`) |
 
 `WORLDS` in `src/stage/main.js` is the current list of backgrounds. Trust it over this
-table. `?scene=<name>` opens one directly, for example `/?scene=goo`. Goo also takes
+table. `?scene=<name>` opens one directly, for example `/?scene=goo`, and the address
+always shows the current one, on arrival and after Next. Goo also takes
 `?shape=` and `?goo=` (names in `shapes.js` and `materials.js`).
 
 `<main>` holds the scenes first, then the words and Next on top. Each scene fills the
