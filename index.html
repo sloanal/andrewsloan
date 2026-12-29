@@ -50,14 +50,29 @@
       <path fill="white" fill-opacity=".10" stroke="white"/>
       <path fill="none" stroke="white" stroke-width=".75"/>
     </svg>
+    <span id="orbit-tip" aria-hidden="true"></span>
   </div>
-  <p id="gestures" class="sr-only">Click or tap to place a body in orbit. Place a lighter body close to a planet to start a moon. Hold to preview an orbit. Pull back and release to launch. Use a mouse wheel to change mass. Space pauses, R resets, and 2 through 5 select a system. Shift-drag, right-drag, or drag two fingers to orbit the camera. Use arrow keys to aim, Enter to place, Shift and arrows to rotate, and Escape to return to the ecliptic.</p>
+  <p id="gestures" class="sr-only">Drag anywhere with one finger or the left mouse button to turn the camera. Click or tap to place a planet in orbit. Place a lighter one close to a planet to start a moon. Press and hold to set a planet's size, then let go to place it. The next tap uses the same size. To launch one, turn the camera first, then pull back with two fingers or the right mouse button, and let go. A mouse wheel or a trackpad pinch also changes size. With the keyboard, use arrow keys to aim, Enter to place, plus and minus to change size, and Shift and arrows to turn the camera. Space pauses, R resets, 2 through 5 select a system, and Escape cancels a pull or a hold, or otherwise returns to the ecliptic.</p>
   <div class="profile-cursor-area" aria-hidden="true"></div>
   <div class="next-cursor-area" aria-hidden="true"></div>
-  <button hidden id="compass" aria-label="Orbit camera. Drag to tilt. Hold to pause or resume. Use arrow keys to rotate." title="Drag to orbit · Hold to pause">
+  <button hidden id="compass" aria-label="Orbit camera. Drag to tilt. Press to reset the view. Hold to pause or resume. Use arrow keys to rotate." title="Drag to orbit · Click to reset · Hold to pause">
     <svg viewBox="-22 -22 44 44" aria-hidden="true"><ellipse id="dial" rx="15" ry="15"/><path id="axis-x"/><path id="axis-y"/><path id="axis-z"/><circle r="1.4"/></svg>
-    <span class="rotation-cue" aria-hidden="true" hidden><canvas id="cue-ink"></canvas><span class="cue-caption" hidden></span></span>
   </button>
+  <div id="orbit-help" hidden>
+    <button id="orbit-controls" class="boxed" type="button" aria-expanded="false" aria-controls="orbit-guide">Controls</button>
+  </div>
+  <div id="orbit-guide" role="region" aria-label="Orbit controls" hidden>
+    <dl>
+      <div><dt>Rotate</dt><dd><span class="by-mouse">Click and drag</span><span class="by-touch">Drag with one finger</span></dd></div>
+      <div><dt>Add a planet</dt><dd><span class="by-mouse">Click</span><span class="by-touch">Tap</span></dd></div>
+      <div><dt>Set its size</dt><dd><span class="by-mouse">Click and hold, then let go</span><span class="by-touch">Touch and hold, then let go</span></dd></div>
+      <div><dt>Slingshot</dt><dd><span class="by-mouse">Right-click and drag, then let go<br>On a trackpad, slide two fingers</span><span class="by-touch">Pull back with two fingers, then let go</span></dd></div>
+      <div class="by-mouse"><dt>Cancel</dt><dd>Esc</dd></div>
+      <div><dt>Reset the view</dt><dd><span class="by-mouse">Click the axis</span><span class="by-touch">Tap the axis</span></dd></div>
+      <div><dt>Pause</dt><dd><span class="by-mouse">Space</span><span class="by-touch">Hold the axis</span></dd></div>
+      <div class="by-mouse"><dt>Start over</dt><dd>R</dd></div>
+    </dl>
+  </div>
   </div></div>
   <div class="scene" id="goo-scene"><div class="lens">
   <div id="goo-field" tabindex="0" role="group" aria-label="Goo held inside rigid circles" aria-describedby="goo-gestures">

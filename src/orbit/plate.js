@@ -1,5 +1,6 @@
 import {TRAIL_LIFE} from './physics.js'
 import {drawImpacts} from './impacts.js'
+import {drawSling,drawTwang,drawFlight,STRETCH} from './sling.js'
 import {GasField} from './gas.js'
 import {sphereFrame,OPEN_PITCH,OPEN_YAW,defocus,eyeDistance,NEAR_CLIP,eclipticStrength,transitLenses} from './optics.js'
 const TAU=Math.PI*2
@@ -14,8 +15,8 @@ function line(ctx,x,y,xx,yy,color,width=1) {
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);stroke(ctx,color,width)
 }
 export class Plate {
-  constructor(field,light) {
-    this.field=field;this.light=light
+  constructor(field,light,glow) {
+    this.field=field;this.light=light;this.glow=glow
     this.notes=field.querySelector('#notes').getContext('2d')
     this.cursorMark=field.querySelector('#creation-cursor')
     this.gas=new GasField()
@@ -126,16 +127,19 @@ export class Plate {
     }
     ctx.restore()
   }
-  lighting(system,p,dt) {
+  // `held` is the planet in the sling, not yet part of the simulation.
+  lighting(system,p,dt,held) {
     const s=this.scale
-    const items=system.bodies.map(b=>{
+    const items=(held?[...system.bodies,held.body]:system.bodies).map(b=>{
       const [bx,by]=drift(b,dt),[x,y]=this.project(bx,by)
       const depth=((bx-p.x)*this.si+(by-p.y)*this.co)*this.sp
       const born=b.born===undefined?1:Math.min(1,.08+(system.time-b.born)/.065)
       const scale=this.pixelScale((bx*this.si+by*this.co)*this.sp)
+      // The focus stays with a planet as it is aimed, and lets it go soon after.
+      const gone=b===held?.body?0:b.launched===undefined?1:Math.max(0,Math.min(1,(system.time-b.launched)/.9)),follow=gone*gone*(3-2*gone)
       const r=scale*b.r*born,phase=system.time*(b.kind<0?.34:.58)+Math.max(0,b.id)*.79
       return {body:b,appearance:b.appearance,x,y,r,scale,frame:sphereFrame(this.yaw,this.pitch,phase,b.kind),depth,
-        blur:defocus(depth,scale)}
+        blur:.18+(defocus(depth,scale)-.18)*follow}
     }).filter(it=>it.depth+this.focusDepth<this.eye-NEAR_CLIP)
     for(const it of items){
       const {material,axis}=it.appearance,f=it.frame
@@ -172,54 +176,78 @@ export class Plate {
         const [px,py]=this.project(wx+dx,wy+dy)
         return px.toFixed(2)+' '+py.toFixed(2)
       }
-      let rim=''
+      let rim='',top=Infinity,foot=-Infinity
       for(let i=0;i<64;i++){
         const angle=TAU*i/64
-        rim+=(i?'L':'M')+point(Math.cos(angle)*radius,Math.sin(angle)*radius)
+        const spot=point(Math.cos(angle)*radius,Math.sin(angle)*radius),py=Number(spot.split(' ')[1])
+        rim+=(i?'L':'M')+spot;top=Math.min(top,py);foot=Math.max(foot,py)
       }
+      this.rimTop=top;this.rimFoot=foot
       const tick=radius*.23
       mark.children[0].setAttribute('d',rim+'Z')
       mark.children[1].setAttribute('d','M'+point(-tick,0)+'L'+point(tick,0)+'M'+point(0,-tick)+'L'+point(0,tick))
     }
     if(gesture){
-      if(gesture.preview?.length>1){
-        ctx.beginPath()
-        let penDown=false
-        for(const [x,y] of gesture.preview){
-          if((x*this.si+y*this.co)*this.sp>=this.eye-NEAR_CLIP){penDown=false;continue}
-          const [px,py]=this.project(x,y)
-          if(penDown)ctx.lineTo(px,py)
-          else ctx.moveTo(px,py)
-          penDown=true
-        }
-        stroke(ctx,'rgba(255,255,255,.47)',.8)
-        if(Math.hypot(x-cursor.x,y-cursor.y)>5){
-          const [ax,ay]=this.project(...gesture.preview[0])
-          for(let i=1;i<gesture.preview.length;i++){
-            const [px,py]=this.project(...gesture.preview[i]),dx=px-ax,dy=py-ay
-            const length=Math.hypot(dx,dy)
-            if(length<r+8)continue
-            const nx=dx/length,ny=dy/length,tx=ax+nx*(r+8),ty=ay+ny*(r+8)
-            ctx.beginPath();ctx.moveTo(tx-4*nx+2*ny,ty-4*ny-2*nx);ctx.lineTo(tx,ty)
-            ctx.lineTo(tx-4*nx-2*ny,ty-4*ny+2*nx);stroke(ctx,'#ffffff88',.75)
-            break
-          }
-        }
-      }
-      if(Math.hypot(x-cursor.x,y-cursor.y)>5){
-        ctx.beginPath();ctx.moveTo(cursor.x,cursor.y);ctx.lineTo(x,y);stroke(ctx,'#ffffff66',.7,[1,5])
+      // Round a fingertip, which hides the body itself, a rim shows how large it is.
+      if(gesture.gauge!==undefined){
+        ctx.beginPath();ctx.arc(x,y,46,0,TAU);stroke(ctx,'#ffffff30',1)
+        ctx.beginPath();ctx.arc(x,y,46,-TAU/4,TAU*(gesture.gauge-.25));stroke(ctx,'#fffffff0',2)
       }
     }
   }
-  render(system,cursor,mass,radius,gesture,dt=0) {
+  // The forecast on screen, broken wherever it passes behind the eye.
+  flight(points){
+    const runs=[]
+    let run=null
+    for(const [x,y,step] of points){
+      if((x*this.si+y*this.co)*this.sp>=this.eye-NEAR_CLIP){run=null;continue}
+      if(!run)runs.push(run=[])
+      const [px,py,near]=this.sight(x,y)
+      run.push([px,py,near,step])
+    }
+    return runs
+  }
+  // A point on the orbital plane: where it is on screen, how large things look there
+  // beside the focal plane, and how close to the eye it is.
+  sight(x,y){
+    const depth=(x*this.si+y*this.co)*this.sp
+    return [...this.project(x,y),this.pixelScale(depth)/this.scale,depth]
+  }
+  // A drag on screen, as a pull across the orbital plane.
+  pull(from,to){
+    const [x,y]=this.world(from.x,from.y)
+    // The plane runs out at the horizon, so a drag that crosses it stops just short.
+    const side=Math.sign(this.fo)||1,above=p=>side*(this.fo+((p.y-this.oy)*this.cr-(p.x-this.ox)*this.sr)/this.scale*this.sp/this.eye)
+    const a=above(from),b=above(to),t=a>0&&b<a*.25?a*.75/(a-b):1
+    const [ex,ey]=this.world(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t)
+    const dx=x-ex,dy=y-ey,far=Math.hypot(dx,dy)||1e-6,length=Math.min(STRETCH,far),ux=dx/far,uy=dy/far
+    return {x,y,ux,uy,length,force:length/STRETCH,tx:x-ux*length,ty:y-uy*length}
+  }
+  render(system,cursor,mass,radius,gesture,dt=0,{held,preview,slings=[],now}={}) {
     this.scale=this.baseScale*this.zoom
     this.co=Math.cos(this.yaw);this.si=Math.sin(this.yaw);this.fo=Math.cos(this.pitch);this.sp=Math.sin(this.pitch)
     this.cr=Math.cos(-.26*this.sp);this.sr=Math.sin(-.26*this.sp)
     const p=system.primary
     this.eye=eyeDistance(this.fo);this.focusDepth=(p.x*this.si+p.y*this.co)*this.sp
     const notes=this.notes,d=this.dpr
-    const items=this.lighting(system,p,dt)
+    const items=this.lighting(system,p,dt,held)
     notes.setTransform(d,0,0,d,0,0);notes.clearRect(0,0,this.w,this.h)
-    this.rulings(notes,items);drawImpacts(notes,this,system,dt);this.reticle(notes,cursor,radius,gesture)
+    this.rulings(notes,items);drawImpacts(notes,this,system,dt)
+    // The path ahead looks the same whether a planet is being pulled or held to size.
+    const ahead=preview?.length>1
+    this.glow(held||ahead||slings.length,this.w,this.h,notes,ctx=>{
+      if(ahead){
+        const runs=this.flight(preview)
+        notes.beginPath()
+        for(const run of runs)run.forEach(([x,y],i)=>i?notes.lineTo(x,y):notes.moveTo(x,y))
+        stroke(notes,'rgba(255,255,255,.24)',.8);drawFlight(ctx,runs,now/420%1)
+      }
+      if(held)drawSling(ctx,notes,this,held.pull,held.body,held.body.r)
+      for(const {pull,body,r,since} of slings){
+        if(since)drawTwang(ctx,this,{pull,r,since},now)
+        else{const [x,y]=drift(body,dt);drawSling(ctx,notes,this,pull,{x,y},r)}
+      }
+    })
+    this.reticle(notes,cursor,radius,gesture)
   }
 }

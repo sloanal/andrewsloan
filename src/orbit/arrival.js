@@ -6,72 +6,60 @@ export function approachTravel(t){
   return (Math.min(t,cruise)+(1-cruise)*(u-u**3+.5*u**4))/((1+cruise)*.5)
 }
 
-function arrowhead(ctx,x,y,direction,size){
-  ctx.save();ctx.translate(x,y);ctx.rotate(direction)
-  ctx.beginPath();ctx.moveTo(-4.6*size,-2.6*size);ctx.lineTo(0,0)
-  ctx.lineTo(-4.6*size,2.6*size);ctx.stroke();ctx.restore()
+// One thing to try at a time, by mouse or by touch. Each says which button or how
+// many fingers, since nearly all of them could be called a drag or a hold.
+const TIPS={
+  turn:['click and drag to rotate','drag with one finger to rotate'],
+  create:['click to add a planet','tap to add a planet'],
+  size:['click and hold to set a planet’s size','touch and hold to set a planet’s size'],
+  pull:['right-click and drag, or slide two fingers, to slingshot','pull back with two fingers to slingshot']
 }
-
-function drawCue(ink,stage,progress,strokeWidth){
-  const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(36*dpr),h=Math.round(60*dpr)
-  if(ink.width!==w||ink.height!==h){ink.width=w;ink.height=h}
-  const ctx=ink.getContext('2d')
-  ctx.setTransform(w/36,0,0,h/60,0,0);ctx.clearRect(0,0,36,60)
-  ctx.strokeStyle='white';ctx.lineWidth=strokeWidth;ctx.lineCap='round';ctx.lineJoin='round'
-  const head=Math.min(1,progress*10)
-  if(stage==='axis'){
-    const angle=-Math.PI/2+progress*Math.PI,radius=27.5,cx=4.8,cy=30
-    ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2,angle);ctx.stroke()
-    arrowhead(ctx,cx+radius*Math.cos(angle),cy+radius*Math.sin(angle),angle+Math.PI/2,head)
-  }else if(stage==='scroll'){
-    for(const x of [12,24]){
-      const y=13+32*progress
-      ctx.beginPath();ctx.moveTo(x,13);ctx.lineTo(x,y);ctx.stroke()
-      arrowhead(ctx,x,y,Math.PI/2,head)
+// A tip waits this long after the last, and must be up for this long to have been read.
+const PAUSE=450,READ=350
+export function gestureHints(){
+  const tip=document.querySelector('#orbit-tip'),intro=document.querySelector('.intro')
+  const touch=matchMedia('(pointer: coarse)').matches,queue=Object.keys(TIPS),deferred=new Set()
+  let shown=false,from=0,raised=0,seen=0,others=0
+  function lower(){
+    if(!raised)return
+    seen+=performance.now()-raised;raised=0;tip.classList.remove('up')
+  }
+  function next(){lower();seen=others=0;from=performance.now()+PAUSE}
+  function show(){shown=true}
+  function hide(){shown=false;lower()}
+  // A mouse carries the tip under the outline of the next planet, or over it at the
+  // foot of the page. A finger has nothing to carry it, so it waits in the open space
+  // below the star, clear of the words.
+  function place(cursor,busy,plate){
+    const now=performance.now()
+    if(!shown||!queue.length||busy||now<from||!touch&&!cursor){lower();return}
+    if(!raised){raised=now;tip.textContent=TIPS[queue[0]][+touch];tip.classList.add('up')}
+    const half=tip.offsetWidth/2+12,x=Math.max(half,Math.min(plate.w-half,touch?plate.ox:cursor.x))
+    let y
+    if(touch){
+      const words=intro.getBoundingClientRect()
+      // Allow for the longest tip, so that they all wait in the same place.
+      y=plate.ox-150<words.right?words.top-38:plate.h*.84
+    }else y=plate.rimFoot+34<plate.h?plate.rimFoot+12:plate.rimTop-26
+    tip.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`
+  }
+  // Something was done on purpose. Only the tip on show is ticked off by it, so trying
+  // things in another order still leaves every tip to come. Turning is the exception,
+  // as it opens up the rest.
+  function did(action){
+    const read=seen+(raised?performance.now()-raised:0)>=READ
+    if(action===queue[0]&&(read||action==='turn')){queue.shift();next()}
+    else if(action==='turn'&&queue.includes('turn'))queue.splice(queue.indexOf('turn'),1)
+    else if(shown&&queue.length&&action!==queue[0]&&++others>=3){
+      // Busy with other things: let it wait its turn again, once.
+      const tired=queue.shift()
+      if(!deferred.has(tired)){deferred.add(tired);queue.push(tired)}
+      next()
     }
-  }else{
-    const pull=Math.min(1,Math.max(0,(progress-.25)/.75)),x=7+21*pull,y=17+22*pull
-    ctx.beginPath();ctx.arc(7,17,3.6,0,Math.PI*2* Math.min(1,progress*4));ctx.stroke()
-    if(pull>0){
-      ctx.setLineDash([1,3]);ctx.beginPath();ctx.moveTo(7,17);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([])
-    }
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2,y+10);ctx.lineTo(x+5,y+7)
-    ctx.lineTo(x+9,y+6);ctx.closePath();ctx.stroke()
   }
-}
-
-export function gestureHints(exposeCue,reduced){
-  const ink=document.querySelector('#cue-ink'),cue=ink.parentElement,label=cue.querySelector('.cue-caption')
-  const axis=document.querySelector('#axis-x'),svg=axis.ownerSVGElement
-  const strokeWidth=parseFloat(getComputedStyle(axis).strokeWidth)*svg.clientWidth/svg.viewBox.baseVal.width
-  const touch=matchMedia('(pointer: coarse)').matches
-  let stage='axis',shown=false,animation=0,elapsed=0,previous=0
-  function render(now){
-    elapsed+=previous?now-previous:0;previous=now
-    const cycle=1650,drawTime=1100
-    const phase=elapsed%cycle
-    const progress=reduced?1:Math.min(1,phase/drawTime)
-    drawCue(ink,stage,progress,strokeWidth);exposeCue?.(ink)
-    const opacity=reduced?1:Math.min(1,phase/65,(cycle-phase)/180)
-    ink.style.opacity=String(opacity)
-    const hdr=cue.querySelector('#cue-light')
-    if(hdr)hdr.style.opacity=ink.style.opacity
-    label.hidden=stage==='axis'||(!reduced&&elapsed<drawTime)
-    if(!reduced)animation=requestAnimationFrame(render)
+  // A small shake, for something that can't be done yet.
+  function nudge(){
+    tip.classList.remove('nudge');void tip.offsetWidth;tip.classList.add('nudge')
   }
-  function show(){
-    shown=true;cancelAnimationFrame(animation)
-    cue.dataset.step=stage;cue.hidden=stage==='done'
-    if(cue.hidden)return
-    label.textContent=stage==='scroll'?'scroll':(touch?'touch + drag':'click + drag')
-    label.hidden=true;elapsed=0;previous=0;render(performance.now())
-  }
-  document.addEventListener('visibilitychange',()=>{previous=0})
-  function hide(){shown=false;cancelAnimationFrame(animation);cue.hidden=true}
-  return {show,hide,complete(action){
-    if(action!==stage)return
-    if(stage==='axis')stage=touch?'drag':'scroll'
-    else stage=stage==='scroll'?'drag':'done'
-    if(shown)show()
-  }}
+  return {show,hide,place,did,nudge,opening:()=>queue[0]==='turn'&&!deferred.has('turn')}
 }

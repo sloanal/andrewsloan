@@ -1,5 +1,5 @@
 // The standard exposure also serves screen capture. Use a single GPU device to
-// lift the luminous pigments and the exact wordmark outlines into extended P3.
+// lift the luminous pigments, the exact wordmark outlines and the sling into extended P3.
 export async function extendedExposure(scene){
   const adapter=await navigator.gpu.requestAdapter({powerPreference:'low-power'})
   if(!adapter)throw Error('No HDR adapter')
@@ -83,11 +83,14 @@ export async function extendedExposure(scene){
       careerLight(lettering,lettering.width,lettering.height)
     }
     exposeType();observer=new ResizeObserver(exposeType);observer.observe(title);observer.observe(currentRole)
+    const sling=output(scene.parentElement,'sling-light',typePipeline),slingLayer=layers.at(-1)
+    document.querySelector('#notes').after(slingLayer);slingLayer.hidden=true
     device.lost.then(cleanup)
-    const cue=output(document.querySelector('.rotation-cue'),'cue-light',typePipeline)
     return {
+      alive:()=>alive,
       scene(canvas){if(alive)draw(canvas,canvas.width,canvas.height)},
-      cue(canvas){if(alive)cue(canvas,canvas.width,canvas.height)}
+      // Shown only while there is a sling to see.
+      sling(canvas){slingLayer.hidden=!canvas;if(alive&&canvas)sling(canvas,canvas.width,canvas.height)}
     }
   }catch(error){cleanup();device.destroy();throw error}
 }

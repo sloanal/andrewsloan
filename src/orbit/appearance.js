@@ -3,6 +3,17 @@ import {OPEN_YAW,OPEN_PITCH,sphereFrame} from './optics.js'
 const pigments=[
   [.085,.30,.99], [.61,.73,.65], [.86,.135,.042], [.09,.31,.79], [.15,.79,.42]
 ]
+// Turn a planet's lit shoulder toward the eye, for the way it is facing now.
+function light(material,axis,frame){
+  for(let j=0;j<3;j++)axis[j]=-.38*frame[j]-.53*frame[3+j]+.758*frame[6+j]
+  material[3]=1.12
+}
+// The planet in the sling is lit so it can be seen, and never the blue of the haze.
+export function lit(frame){
+  const look=appearance([1,2,4][Math.floor(Math.random()*3)])
+  light(look.material,look.axis,frame)
+  return look
+}
 // Continuous pigment parameters and body-fixed orbital rulings are chosen once at birth.
 export function appearance(family){
   const random=Math.random,phase=random()*Math.PI*2
@@ -27,9 +38,7 @@ export function appearance(family){
   if(family>0){
     // Aim the opening planets’ lit shoulders into the first shot in body space.
     // Their own rotation subsequently carries each reflection out of view.
-    const frame=sphereFrame(OPEN_YAW,OPEN_PITCH,family*.79,family-1)
-    for(let j=0;j<3;j++)axis[j]=-.38*frame[j]-.53*frame[3+j]+.758*frame[6+j]
-    material[3]=1.12
+    light(material,axis,sphereFrame(OPEN_YAW,OPEN_PITCH,family*.79,family-1))
   }
   const pigment=family===3?[.67,.77,1.]:pigments[material[0]]
   return {material,rings,axis,pigment}

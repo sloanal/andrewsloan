@@ -43,7 +43,7 @@ If a request seems to need the text moved or changed, say so and ask first.
 | `src/stage/main.js` | The `WORLDS` list, first arrival, and the Next transition |
 | `src/stage/style.css` | Shared layout: the words, buttons, scenes, transition, small screens |
 | `src/stage/tilt.js` | Which way a phone is tipped, for any background that wants it. Glass and Compline do |
-| `src/orbit/` | Orbit: a small gravity simulation, on black |
+| `src/orbit/` | Orbit: a small gravity simulation, on black. Its tips and its Controls button are the exception to showing no instructions |
 | `src/goo/` | Goo: liquid held by rigid circles, with Shape and Style buttons |
 | `src/glass/` | Glass: metal solids dropped on a tilting pane of frosted glass, drawn in letters |
 | `src/compline/` | Compline: a cloaked figure walking through endless printed places, with Snapshot and Sound buttons. Also takes `?place=` and `?ink=` (names in `places.js` and `palettes.js`) |
