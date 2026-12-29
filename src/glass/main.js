@@ -25,7 +25,7 @@ async function start(){
   function clear(){
     const home=page.getBoundingClientRect()
     view.leave(margins(home))
-    words=[...document.querySelectorAll('[data-text],.former h2,.socials a,#next')].map(el=>{const b=el.getBoundingClientRect();return [b.left-home.left,b.top-home.top,b.right-home.left,b.bottom-home.top].map(v=>v/unit)})
+    words=[...document.querySelectorAll('[data-text],.former h2,.socials a,#ways')].map(el=>{const b=el.getBoundingClientRect();return [b.left-home.left,b.top-home.top,b.right-home.left,b.bottom-home.top].map(v=>v/unit)})
     wake()
   }
   // Where the ink of each line is, underline and all, rather than the taller line box.
@@ -47,7 +47,7 @@ async function start(){
     const m=mark.getBoundingClientRect()
     for(const [dx,dy] of [[0,0],[-3,0],[3,0],[0,-2],[0,2],[-2,-2],[2,2],[2,-2],[-2,2]])context.drawImage(mark,x(m.left)+dx,y(m.top)+dy,x(m.right)-x(m.left),y(m.bottom)-y(m.top))
     const box=b=>context.fillRect(x(b.left)-fine,y(b.top)-1.5,x(b.right)-x(b.left)+fine*2,y(b.bottom)-y(b.top)+3)
-    box($('next').getBoundingClientRect());lines(document.querySelector('.current-role')).forEach(box)
+    box($('ways').getBoundingClientRect());lines(document.querySelector('.current-role')).forEach(box)
     // The block at the bottom is cleared without gaps, each row as wide as the line nearest it.
     const block=[...document.querySelectorAll('.intro,.former h2,.work span,.socials a')].flatMap(lines),top=Math.min(...block.map(b=>y(b.top)))-1.5,foot=Math.max(...block.map(b=>y(b.bottom)))+1.5
     for(let r=0;r<rows;r++){
@@ -174,6 +174,8 @@ async function start(){
       met=true;view.restart();wake()
       return new Promise(done=>setTimeout(done,calm?0:900))
     },
+    // Previous may have come or gone since.
+    prepare(){clear()},
     // The words have stopped moving by now, so this is where they really are.
     settled(){clear();wake()},
     leave(){release();tilt.stop();pointer=caret=null;point();awake=false;cancelAnimationFrame(animation);animation=0}

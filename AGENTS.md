@@ -15,8 +15,8 @@ you are asked to build is one of many, not the site.
    them. Never restyle, reposition, animate, hide or duplicate them to suit it.
 3. **Only change the words if Andrew asks for that specific change**, and then change
    them once, in `index.html`, for every background.
-4. **Leave the other backgrounds, the Next button and the transition alone** unless
-   the task is about them.
+4. **Leave the other backgrounds, the Next and Previous buttons and the transition alone**
+   unless the task is about them.
 
 The fixed content, all of it in `index.html`:
 
@@ -25,7 +25,9 @@ The fixed content, all of it in `index.html`:
 - `.profile-archive`: "Designing systems for frontier technology.", then "Formerly"
   with "Founded Cosma Schema", "VP of Brand at Momentus" and "Co-founded Generous",
   then the X, LinkedIn and Email links
-- `#next`: the Next button, top right
+- `#ways`: the buttons at the top right. `#next` is always there. `#previous` sits to its
+  left once there is a background to go back to, and is `hidden` on the first one, so
+  measure `#ways` or `#ways button:not([hidden])`, and do it again in `prepare()`
 
 Their layout lives in `src/stage/style.css`. A background may set only two things about
 them: the colour of the text, and whether it blends with what is behind it
@@ -40,7 +42,7 @@ If a request seems to need the text moved or changed, say so and ask first.
 | Where | What it does |
 | --- | --- |
 | `index.html` | The words, every background's markup, and a small script that picks one before first paint |
-| `src/stage/main.js` | The `WORLDS` list, first arrival, and the Next transition |
+| `src/stage/main.js` | The `WORLDS` list, first arrival, and the Next and Previous transition |
 | `src/stage/style.css` | Shared layout: the words, buttons, scenes, transition, small screens |
 | `src/stage/tilt.js` | Which way a phone is tipped, for any background that wants it. Glass and Compline do |
 | `src/orbit/` | Orbit: a small gravity simulation, on black. Its tips and its Controls button are the exception to showing no instructions |
@@ -50,10 +52,10 @@ If a request seems to need the text moved or changed, say so and ask first.
 
 `WORLDS` in `src/stage/main.js` is the current list of backgrounds. Trust it over this
 table. `?scene=<name>` opens one directly, for example `/?scene=goo`, and the address
-always shows the current one, on arrival and after Next. Goo also takes
+always shows the current one, on arrival and after Next or Previous. Goo also takes
 `?shape=` and `?goo=` (names in `shapes.js` and `materials.js`).
 
-`<main>` holds the scenes first, then the words and Next on top. Each scene fills the
+`<main>` holds the scenes first, then the words, Previous and Next on top. Each scene fills the
 page:
 
 ```html
@@ -111,7 +113,7 @@ that, keep it on a branch and open it with `?scene=NAME`.
 - Look good behind and around the text, at desktop, tablet and phone sizes. The text is
   on the left: wordmark mid-height and the rest at the bottom on wide pages, wordmark at
   the top on phones. Measure elements marked `data-text` instead of hard-coding this.
-- Leave the text's links and Next easy to click. A custom cursor gives way to the
+- Leave the text's links, Next and Previous easy to click. A custom cursor gives way to the
   normal pointer near them.
 - Keep the page clean: no visible instructions, no names of options, few controls.
   Instructions go in the `sr-only` paragraph.
@@ -133,7 +135,8 @@ that, keep it on a branch and open it with `?scene=NAME`.
 - Plain JavaScript modules and CSS, no framework. Match the compact style and the short,
   plain comments already there.
 - There are no automated tests. Check in a browser, on desktop and phone sizes: open
-  `/?scene=NAME`, press Next all the way round, and look for console errors.
+  `/?scene=NAME`, press Next all the way round and Previous back again, and
+  look for console errors.
 - Check the words haven't moved. Run this in the console on `/?scene=orbit` and on
   `/?scene=NAME` at the same window size, once the words are up. The results must match:
 

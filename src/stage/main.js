@@ -7,13 +7,14 @@ const WORLDS=[
   {name:'glass',scene:$('glass-scene'),load:()=>import('../glass/main.js')},
   {name:'compline',scene:$('compline-scene'),load:()=>import('../compline/main.js')}
 ]
-const next=$('next'),status=$('feedback'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+const next=$('next'),previous=$('previous'),status=$('feedback'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches
 const wait=ms=>new Promise(done=>setTimeout(done,ms))
-let here=Math.max(0,WORLDS.findIndex(w=>w.name===root.dataset.scene)),moving=true
+// How many worlds there are to go back through, counted from the one they arrived in.
+let here=Math.max(0,WORLDS.findIndex(w=>w.name===root.dataset.scene)),moving=true,behind=0
 
 const mounted=world=>world.live??=world.load().then(module=>module.mount())
 async function ready(world){const live=await mounted(world);await live.prepare?.();return live}
-const after=()=>WORLDS[(here+1)%WORLDS.length]
+const beside=way=>WORLDS[(here+way+WORLDS.length)%WORLDS.length]
 
 function name(){
   const {name}=WORLDS[here];root.dataset.scene=name
@@ -46,12 +47,17 @@ async function arrive(){
 
 // The lens racks out of one world and into the other, while the new one opens
 // from the button like light through an iris. The words never leave.
-async function go(){
+async function go(button,way){
   if(moving)return
-  moving=true;next.setAttribute('aria-busy','true')
-  const from=WORLDS[here],to=after(),old=await mounted(from),live=await ready(to)
-  next.removeAttribute('aria-busy')
-  const box=next.getBoundingClientRect(),x=(box.left+box.right)/2,y=(box.top+box.bottom)/2
+  moving=true;button.setAttribute('aria-busy','true')
+  const from=WORLDS[here],to=beside(way),box=button.getBoundingClientRect(),old=await mounted(from)
+  // Previous takes its place before the new world measures the page, and is seen once that
+  // world is around it. Back where they started there is nothing before, so it goes.
+  behind+=way;if(!behind&&document.activeElement===previous)next.focus({preventScroll:true})
+  previous.hidden=!behind;if(!behind)previous.classList.remove('up')
+  const live=await ready(to)
+  button.removeAttribute('aria-busy')
+  const x=(box.left+box.right)/2,y=(box.top+box.bottom)/2
   const reach=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))
   const lens=who=>who.scene.querySelector('.lens')
   to.scene.style.setProperty('--iris-x',x+4+'px');to.scene.style.setProperty('--iris-y',y+4+'px')
@@ -66,7 +72,7 @@ async function go(){
     lens(from).animate({filter:['blur(0px)',`blur(${soft}px)`],transform:['scale(1)','scale(1.07)']},{duration:1100,easing:'cubic-bezier(.4,0,.4,1)',...both})
   ]
   // Hold the old world still once it is too soft to tell.
-  const rest=wait(calm?500:700).then(()=>old.leave())
+  const rest=wait(calm?500:700).then(()=>{previous.classList.toggle('up',!!behind);old.leave()})
   await Promise.allSettled([rest,...run.map(a=>a.finished)])
   here=WORLDS.indexOf(to);name();delete root.dataset.swap
   to.scene.classList.remove('entering');for(const a of run)a.cancel()
@@ -76,8 +82,10 @@ async function go(){
   await landed;await wait(1000);if(!moving&&WORLDS[here]===to)live.settled?.()
 }
 
-next.addEventListener('click',go)
-// Reaching for the button is enough to start getting the next world ready.
-for(const hint of ['pointerenter','pointerdown','focus'])next.addEventListener(hint,()=>{if(!moving)void mounted(after())})
+for(const [button,way] of [[next,1],[previous,-1]]){
+  button.addEventListener('click',()=>go(button,way))
+  // Reaching for the button is enough to start getting that world ready.
+  for(const hint of ['pointerenter','pointerdown','focus'])button.addEventListener(hint,()=>{if(!moving)void mounted(beside(way))})
+}
 mark(location.search)
-arrive().then(()=>after().load(),error=>{delete root.dataset.arrival;moving=false;console.warn('Background unavailable:',error.message)})
+arrive().then(()=>beside(1).load(),error=>{delete root.dataset.arrival;moving=false;console.warn('Background unavailable:',error.message)})
