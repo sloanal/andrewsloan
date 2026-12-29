@@ -8,7 +8,7 @@ import {Tilt} from '../stage/tilt.js'
 const $=id=>document.getElementById(id)
 const field=$('compline-field'),scene=$('compline-scene'),page=document.querySelector('main'),canvas=$('compline'),ring=$('compline-cursor'),arc=ring.querySelector('.arc'),status=$('feedback')
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(pointer: coarse)').matches
-const corners=[$('next'),$('compline-tools')],asked=new URLSearchParams(location.search),wait=ms=>new Promise(done=>setTimeout(done,ms))
+const corners=[$('ways'),$('compline-tools')],asked=new URLSearchParams(location.search),wait=ms=>new Promise(done=>setTimeout(done,ms))
 
 // Sixteen pictures a second, each one held. Anything smoother stops looking like paper.
 const BEAT=1000/16
@@ -18,7 +18,7 @@ const BEAT=1000/16
 function read(){
   const home=field.getBoundingClientRect(),w=field.clientWidth,h=field.clientHeight,range=document.createRange(),box=el=>{const b=el.getBoundingClientRect();return [b.left-home.left-4,b.top-home.top-4,b.right-home.left+4,b.bottom-home.top+4]}
   const block=(who,pad)=>{const all=[...document.querySelectorAll(who)].map(el=>{range.selectNodeContents(el);return range.getBoundingClientRect()});return [Math.min(...all.map(b=>b.left))-home.left-pad,Math.min(...all.map(b=>b.top))-home.top-pad,Math.max(...all.map(b=>b.right))-home.left+pad,Math.max(...all.map(b=>b.bottom))-home.top+pad]}
-  const words=[block('.profile [data-text]',10),block('.profile-archive [data-text],.former h2,.socials a',10),block('#next',4),box($('compline-tools'))],[top,foot]=words
+  const words=[block('.profile [data-text]',10),block('.profile-archive [data-text],.former h2,.socials a',10),block('#ways button:not([hidden])',4),box($('compline-tools'))],[top,foot]=words
   if(w<=650&&h>w)return {w,h,tall:true,words,x0:0,x1:w,y0:top[3],y1:foot[1]}
   return {w,h,tall:false,words,x0:Math.min(w*.52,Math.max(top[2],foot[2])),x1:w,y0:0,y1:h}
 }
@@ -101,7 +101,7 @@ function start(){
   })
   document.addEventListener('keyup',release)
   // Quiet until somebody asks.
-  function label(){const b=$('compline-sound');b.querySelector('span').textContent=sound.on?'Sound off':'Sound on';b.classList.toggle('on',sound.on)}
+  function label(){const b=$('compline-sound');b.querySelector('span').textContent=sound.on?'Sound is on':'Sound is off';b.classList.toggle('on',sound.on)}
   function hush(){sound.on=!sound.on;sound.start();sound.set(sound.on);if(sound.on)sound.place(journey.now.leg.kind,journey.now.i);label()}
   // A print of right here, tall like a poster, with nothing to make room for.
   let busy=false;async function snapshot(){
@@ -120,7 +120,7 @@ function start(){
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(animation);animation=-1;scene.classList.add('failed')})
   if(import.meta.env.DEV)window.compline={journey,tilt,press,sound,words,size,frame(dt){journey.update(dt);words.look(press.glimpse(true));words.step(dt,root)},stop(){cancelAnimationFrame(animation);animation=-1}}
   return {
-    prepare(){if(stale){stale=false;size();journey.relay()}journey.update(0);const px=press.glimpse(true);words.look(px,true);dress();words.step(9,root);journey.update(0);paint()},
+    prepare(){if(stale||JSON.stringify(read())!==JSON.stringify(sheet)){stale=false;size();journey.relay()}journey.update(0);const px=press.glimpse(true);words.look(px,true);dress();words.step(9,root);journey.update(0);paint()},
     // Resolves when the words may come in.
     enter(){awake=true;last=0;tilt.start();clearTimeout(calmly);calmly=setTimeout(()=>root.style.setProperty('--compline-fade','2.4s'),3200);if(sound.ready&&sound.on)sound.c.resume();wake();return wait(calm?0:900).then(()=>{entered=true})},
     // They wait wherever they were.

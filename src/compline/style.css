@@ -12,8 +12,8 @@
 #compline-tools{position:absolute;right:max(var(--corner),env(safe-area-inset-right));bottom:max(var(--corner),env(safe-area-inset-bottom));display:flex;align-items:stretch;gap:8px}
 #compline-tools button{position:relative;color:var(--compline-word,#f6f0e2);background:var(--compline-paper,transparent);display:flex;align-items:center;justify-content:center;gap:5px}
 #compline-tools svg{width:10px;height:10px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.1}
-#compline-sound .off,#compline-sound.on .waves{display:none}
-#compline-sound.on .off{display:inline}
+/* It says how things are, not what a press would do. */
+#compline-sound:not(.on) .waves,#compline-sound.on .off{display:none}
 #compline-snapshot::before{right:-4px}
 #compline-sound::before{left:-4px}
 /* The words keep their place and their shape. Only their colour answers to what is behind
@@ -25,8 +25,8 @@
 [data-scene=compline]:not([data-swap]) #title img{opacity:0}
 [data-scene=compline]:not([data-swap]) :is(.former h2,.socials a,.work a:is(:hover,:focus-visible),.current-role a:is(:hover,:focus-visible)){color:inherit}
 [data-scene=compline]:not([data-swap]) :is(.work,.current-role) a:not(:hover,:focus-visible){text-decoration-color:color-mix(in srgb,currentColor 55%,transparent)}
-[data-scene=compline]:not([data-swap]) #next{mix-blend-mode:normal}
-[data-scene=compline]:not([data-swap]) #next:not(:hover){color:var(--compline-word,#f6f0e2);background:var(--compline-paper,transparent)}
+[data-scene=compline]:not([data-swap]) #ways{mix-blend-mode:normal}
+[data-scene=compline]:not([data-swap]) #ways button:not(:hover){color:var(--compline-word,#f6f0e2);background:var(--compline-paper,transparent)}
 /* Slowly enough that nobody sees it happen. */
 [data-scene=compline]:not([data-swap]) :is(.profile,.profile-archive){transition:color var(--compline-fade,0s) ease-in-out}
 [data-scene=compline]:not([data-swap]) #title{transition:background-color var(--compline-fade,0s) ease-in-out}
@@ -42,6 +42,7 @@
 #compline-cursor.busy path{opacity:.35}
 @media(prefers-reduced-motion:no-preference){#compline-cursor g,#compline-cursor path{transition:transform .35s cubic-bezier(.3,.1,.3,1),opacity .35s}#compline-cursor{transition:color .4s}}
 #compline-cursor.open g{transform:scale(1.4)}
-/* With no pointer to follow, it waits in the corner, and only while they walk. */
-@media(pointer:coarse){#compline-cursor{left:auto;top:auto;right:max(var(--corner),env(safe-area-inset-right));bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) + 38px);translate:none!important}}
+/* With no pointer to follow, it waits in the corner, and only while they walk. There it is
+   one of the buttons' company, in their ink and on a scrap of the same paper. */
+@media(pointer:coarse){#compline-cursor,#compline-cursor.ink{color:var(--compline-word,#f6f0e2);transition:color .2s}#compline-cursor .rim{fill:var(--compline-paper,transparent);fill-opacity:1;transition:fill .2s}#compline-cursor{left:auto;top:auto;right:max(var(--corner),env(safe-area-inset-right));bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) + 38px);translate:none!important}}
 @media(max-width:650px) and (orientation:portrait){#compline-tools{flex-direction:column}#compline-snapshot::before{right:-11px;bottom:-4px}#compline-sound::before{left:-11px;top:-4px}#compline-cursor{bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) + 66px)}}

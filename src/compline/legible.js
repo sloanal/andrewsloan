@@ -10,7 +10,7 @@ const DARK=.11,PALE=.88   // how far the extra ink goes
 // How bright it looks, reds included.
 const bright=(r,g,b)=>(.2126*r**2.2+.7152*g**2.2+.0722*b**2.2)**.4545,tone=(px,i)=>bright(px[i]/255,px[i+1]/255,px[i+2]/255)
 export class Legible{
-  constructor(press){this.press=press;this.blocks=['top','foot','next','tools'].map(name=>({name,rect:null,ink:false,want:0,burn:0,mean:[.1,.1,.1],plate:[.05,.05,.06]}));this.blocks[2].els=[document.getElementById('next')];this.blocks[3].els=[...document.querySelectorAll('#compline-tools button')]}
+  constructor(press){this.press=press;this.blocks=['top','foot','next','tools'].map(name=>({name,rect:null,ink:false,want:0,burn:0,mean:[.1,.1,.1],plate:[.05,.05,.06]}));this.blocks[2].els=[...document.querySelectorAll('#ways button')];this.blocks[3].els=[...document.querySelectorAll('#compline-tools button,#compline-cursor')]}
   place(rects,w,h,tall){
     this.w=w;this.h=h;this.tall=tall;this.blocks.forEach((b,i)=>b.rect=rects[i]);const p=this.press.print.uniforms
     this.blocks.forEach((b,i)=>{const [x0,y0,x1,y1]=b.rect;if(i===2)return p.uWord.value[2].set(x0,h-y1,w*2,h*2);if(i===3)return p.uWord.value[3].set(x0,-h,w*2,h-y0);p.uWord.value[i].set(tall?-9:-w,h-y1,tall?w*2:x1,h-y0)})
