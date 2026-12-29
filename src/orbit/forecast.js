@@ -8,7 +8,10 @@ self.onmessage=({data})=>{
   const {id,bodies,time,next,args}=data
   const sim=Object.assign(new System(),{bodies,time,next,stepCount:0,oldTrails:[],waves:[],impacts:[]})
   if(!sim.add(...args)){self.postMessage({id,points:[],done:true});return}
-  const probe=sim.bodies.at(-1),mass=probe.mass,points=[[probe.x,probe.y]]
+  const probe=sim.bodies.at(-1),mass=probe.mass
+  // The path begins where the planet leaves the sling.
+  while(probe.carried>0)sim.step(FIXED_STEP)
+  const points=[[probe.x,probe.y,0]]
   let steps=0,lastPost=0,lastSample=0,vx=probe.vx,vy=probe.vy
   function batch(){
     if(token!==generation)return
@@ -21,7 +24,7 @@ self.onmessage=({data})=>{
       // direction changes significantly within one ordinary sample interval.
       const dot=vx*probe.vx+vy*probe.vy,cross=vx*probe.vy-vy*probe.vx
       if(steps-lastSample>=12||Math.abs(cross)>.11*dot||done){
-        points.push([probe.x,probe.y])
+        points.push([probe.x,probe.y,steps])
         vx=probe.vx;vy=probe.vy;lastSample=steps
       }
     }while(!done&&performance.now()-start<7)

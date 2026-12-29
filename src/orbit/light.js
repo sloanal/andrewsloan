@@ -198,5 +198,17 @@ export async function lightLayer(canvas){
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     draw(items,w,h,dpr,field,camera);exposure?.scene(canvas)
   }
-  return {render,exposeCue:exposure?.cue}
+  // The sling is drawn brighter than white where the screen can show it, and
+  // otherwise goes straight onto the notes.
+  const ink=document.createElement('canvas').getContext('2d')
+  let lit=false
+  function glow(on,w,h,notes,draw){
+    if(!on){if(lit){lit=false;exposure?.sling(null)}return}
+    if(!exposure?.alive()){draw(notes);return}
+    const dpr=Math.min(devicePixelRatio||1,3,Math.sqrt(8e6/(w*h))),width=Math.round(w*dpr),height=Math.round(h*dpr)
+    if(ink.canvas.width!==width||ink.canvas.height!==height){ink.canvas.width=width;ink.canvas.height=height}
+    ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,width,height);ink.setTransform(width/w,0,0,height/h,0,0)
+    draw(ink);exposure.sling(ink.canvas);lit=true
+  }
+  return {render,glow}
 }

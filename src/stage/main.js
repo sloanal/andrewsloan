@@ -29,7 +29,7 @@ function mark(asked=''){
 // The words settle in: a short pull of focus, line by line.
 async function reveal(){
   root.dataset.arrival='profile'
-  const words=document.querySelectorAll('.signature,.current-role,.archive-intro,.former,.socials,#compass,#switch *,#compline-tools,#next')
+  const words=document.querySelectorAll('.signature,.current-role,.archive-intro,.former,.socials,#compass,#orbit-controls,#switch *,#compline-tools,#next')
   await Promise.allSettled([...words].flatMap(el=>el.getAnimations().map(a=>a.finished)))
 }
 

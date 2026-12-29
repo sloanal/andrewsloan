@@ -51,18 +51,22 @@ export class System {
     this.time=0;this.stepCount=0
   }
   get primary() { return this.bodies.reduce((a,b) => a.mass>b.mass ? a : b) }
-  add(x,y,mass,velocity) {
+  // `carried` is how long a launched planet rides the sling, at the velocity it will
+  // leave with, before gravity and contacts reach it.
+  add(x,y,mass,velocity,look,carried=0) {
     if (this.bodies.length >= LIMIT) { this.event = 'Field at capacity'; return false }
     const [vx,vy]=velocity??this.startCircularOrbit(x,y,mass)
     this.bodies.push(body(this.next, 'Body '+String(this.next+1).padStart(2,'0'), mass,x,y,vx,vy,this.next%3))
+    if(look)Object.assign(this.bodies.at(-1),{appearance:look,launched:this.time+carried})
+    this.bodies.at(-1).carried=carried
     this.bodies.at(-1).history.push([x,y,this.time])
     this.next++
     this.event = 'Body introduced'
     return true
   }
   forecastState(){
-    const bodies=this.bodies.map(({id,kind,x,y,vx,vy,r,mass,coolUntil})=>
-      ({id,kind,x,y,vx,vy,r,mass,coolUntil,history:[]}))
+    const bodies=this.bodies.map(({id,kind,x,y,vx,vy,r,mass,coolUntil,carried})=>
+      ({id,kind,x,y,vx,vy,r,mass,coolUntil,carried,history:[]}))
     return {bodies,time:this.time,next:this.next}
   }
   startCircularOrbit(x,y,mass){
@@ -71,7 +75,7 @@ export class System {
     // Inside the stable inner part of a planet's Hill sphere, inherit its
     // motion so a gently placed satellite can stay bound to that planet.
     for(const candidate of this.bodies){
-      if(candidate===star||candidate.mass<mass)continue
+      if(candidate===star||candidate.carried>0||candidate.mass<mass)continue
       const hill=Math.hypot(candidate.x-star.x,candidate.y-star.y)*Math.cbrt(candidate.mass/(3*star.mass))
       const d=Math.hypot(x-candidate.x,y-candidate.y),fraction=d/hill
       if(fraction<.48&&fraction<best){best=fraction;host=candidate}
@@ -88,6 +92,7 @@ export class System {
     const bs = this.bodies
     for (const b of bs) { b.ax=0; b.ay=0 }
     for (let i=0;i<bs.length;i++) for (let j=i+1;j<bs.length;j++) {
+      if(bs[i].carried>0||bs[j].carried>0)continue
       const a=bs[i], b=bs[j], dx=b.x-a.x, dy=b.y-a.y, sq=dx*dx+dy*dy+SOFT2
       const k=G/(sq*Math.sqrt(sq))
       a.ax+=k*b.mass*dx; a.ay+=k*b.mass*dy
@@ -97,6 +102,7 @@ export class System {
   resolveContacts() {
     const bs=this.bodies
     for (let i=bs.length-2;i>=0;i--) for (let j=bs.length-1;j>i;j--) {
+      if(bs[i].carried>0||bs[j].carried>0)continue
       const a=bs[i], b=bs[j], dx=b.x-a.x, dy=b.y-a.y
       const contact=coreRadius(a)+coreRadius(b)
       const fromX=b.previousX-a.previousX,fromY=b.previousY-a.previousY
@@ -172,6 +178,7 @@ export class System {
       b.previousX=b.x;b.previousY=b.y
       b.vx+=b.ax*dt/2; b.vy+=b.ay*dt/2; b.x+=b.vx*dt; b.y+=b.vy*dt
     }
+    for(const b of this.bodies)if(b.carried>0)b.carried-=dt
     this.resolveContacts()
     this.forces()
     for (const b of this.bodies) {

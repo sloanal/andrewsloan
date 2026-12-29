@@ -1,14 +1,22 @@
 #orbit-scene{--ink:#09090b;--profile-top:calc(50% - clamp(94px,8vw,142px));--profile-width:clamp(252px,28vw,420px);background:#000}
 #field,#field canvas{position:absolute;inset:0;width:100%;height:100%}
-#field{touch-action:none;outline-offset:-4px}
+#field{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-4px}
 #field canvas{pointer-events:none}
 :is(#field,#compass):focus-visible{outline:1px solid #c39278;outline-offset:3px}
 #field:focus-visible{outline-offset:-4px}
 #creation-cursor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:exclusion}
+#orbit-tip{position:absolute;top:0;left:0;font:11px/1.2 var(--mono);color:#fff;white-space:nowrap;pointer-events:none;mix-blend-mode:difference;opacity:0;transition:opacity .18s}
+#orbit-tip.up{opacity:1;transition-duration:.45s}
+@media(prefers-reduced-motion:no-preference){
+  #orbit-tip.nudge{animation:orbit-nudge .42s ease-out}
+  @keyframes orbit-nudge{20%{translate:-6px}50%{translate:5px}75%{translate:-2px}}
+}
 .profile-cursor-area{position:absolute;top:var(--profile-top);bottom:0;left:0;width:calc(var(--edge) + var(--profile-width));cursor:default;pointer-events:none}
 /* Up by the Next button the ordinary pointer comes back, so it is easy to hit. */
 .next-cursor-area{position:absolute;top:0;right:0;width:calc(max(var(--corner),env(safe-area-inset-right)) + 150px);height:calc(max(var(--corner),env(safe-area-inset-top)) + 100px);cursor:default;pointer-events:none}
-#compass{mix-blend-mode:exclusion;display:grid;place-items:center;border-radius:50%;position:absolute;bottom:max(24px,env(safe-area-inset-bottom));color:#cbc4bf;right:max(var(--edge),calc(55px + env(safe-area-inset-right)));width:60px;height:60px;touch-action:none;cursor:grab}
+/* The drawing sits as far from the right as from the bottom, in line with Next. The
+   button is roomier than the drawing, by 10px on the right and 24px below. */
+#compass{mix-blend-mode:exclusion;display:grid;place-items:center;border-radius:50%;position:absolute;bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) - 24px);color:#cbc4bf;right:calc(max(var(--corner),env(safe-area-inset-right)) - 10px);width:60px;height:60px;touch-action:none;cursor:grab}
 #compass:hover{color:#f8e5d2}
 #compass:active{cursor:grabbing}
 #compass svg{width:55px;height:55px;fill:none;stroke:currentColor;stroke-width:.95}
@@ -16,18 +24,26 @@
 #axis-z{stroke:#de906f}
 #compass circle{fill:#d8c8b8;stroke:none}
 #compass[hidden]{display:none}
-.rotation-cue{position:absolute;left:calc(100% - 3px);top:calc(50% + var(--axis-ink-offset,-8px));transform:translateY(-50%);width:36px;height:60px;pointer-events:auto}
-.cue-caption{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:9px/1 var(--mono);color:#fff;white-space:nowrap;letter-spacing:.02em}
-.rotation-cue canvas{position:absolute;inset:0;width:100%;height:100%}
+/* Beside the axis, with its foot level with the drawing's. */
+#orbit-help{position:absolute;right:calc(max(var(--corner),env(safe-area-inset-right)) + 56px);bottom:max(var(--corner),env(safe-area-inset-bottom));mix-blend-mode:difference}
+#orbit-help[hidden],#orbit-guide[hidden]{display:none}
+#orbit-controls{position:relative;display:block;color:#fff}
+#orbit-controls::before{right:-5px}
+#orbit-controls[aria-expanded=true]{background:#fff;border-color:#fff;color:#000}
+@media(hover:hover){#orbit-controls:hover{background:#fff;border-color:#fff;color:#000}}
+#orbit-guide{position:absolute;z-index:1;right:max(var(--corner),env(safe-area-inset-right));bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) + 46px);max-width:calc(100% - 2*var(--corner));padding:14px 16px;border:1px solid #fff;background:#000;color:#fff;font:11px/1.45 var(--mono)}
+#orbit-guide dl{display:grid;grid-template-columns:auto auto;gap:8px 22px;margin:0}
+#orbit-guide dl>div{display:contents}
+#orbit-guide dt{color:#a9a29c;white-space:nowrap}
+#orbit-guide dd{margin:0}
+#orbit-guide .by-touch{display:none}
+@media(pointer:coarse){#orbit-guide .by-touch{display:inline}#orbit-guide dl .by-mouse{display:none}}
 @media(pointer:fine){.profile-cursor-area,.next-cursor-area{pointer-events:auto}#field{cursor:none}#field.rotating{cursor:grabbing}}
 @media(max-width:650px){
   #orbit-scene{--profile-top:clamp(24px,6svh,60px);--profile-width:min(74vw,320px)}
-  /* Face on, the dial's foot is level with the last line of the words. */
-  #compass{bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) - 11px)}
 }
 @media(max-height:460px) and (orientation:landscape){
   #orbit-scene{--profile-top:20px}
-  #compass{bottom:calc(max(var(--corner),env(safe-area-inset-bottom)) - 11px)}
 }
 /* Without a renderer, or while it is very late, a still dusk stands in. */
 :is(html:not([data-arrival]),.failed) #field{visibility:hidden}
